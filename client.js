@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.22.0
+// v2.23.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -53,41 +53,64 @@ window.__ModuleLoader__.load({
     }
     // Country landmark themes: each entry lists SVG paths on a 160x32 viewBox
     // that draw that country's best-known landmark as a silhouette.
+    const SAKURA_PETALS_PATH = 'M266.146,183.011c38.797,11.465,26.51-50.785-4.785-24.51c-1.541,1.295-2.043,1.016-0.678-0.635c25.672-30.996-38.6-42.023-24.368-2.543c0.334,0.926,0.014,1.045-0.517,0.16c-22.221-37.119-54.038,23.451-11.018,21.551c1.808-0.08,1.918,0.344,0.174,0.746c-40.99,9.488,11.184,56.52,17.734,17.27c0.306-1.828,0.551-1.553,0.616,0.41c1.252,36.951,55.334,5.959,22.626-11.701C263.967,182.697,264.003,182.376,266.146,183.011z'
+    const SAKURA_CENTER_PATH = 'M254.688,176.291c-2.128-0.32-2.822,0.832-1.546,2.564c1.275,1.73,1.491,3.76,0.478,4.508s-2.891-0.055-4.167-1.785s-2.585-1.408-2.906,0.719c-0.319,2.127-1.604,3.715-2.851,3.525c-1.247-0.188-2.005-2.082-1.685-4.209s-0.833-2.822-2.562-1.545c-1.73,1.277-3.76,1.492-4.509,0.477c-0.749-1.014,0.055-2.889,1.785-4.166c1.729-1.277,1.406-2.586-0.722-2.906c-2.127-0.32-3.713-1.604-3.523-2.852c0.188-1.246,2.082-2.004,4.21-1.684c2.127,0.32,2.821-0.832,1.545-2.563c-1.277-1.732-1.491-3.76-0.478-4.51c1.016-0.748,2.891,0.055,4.167,1.787c1.276,1.73,2.584,1.406,2.904-0.721c0.321-2.127,1.604-3.713,2.852-3.525s2.006,2.082,1.685,4.209c-0.32,2.127,0.833,2.822,2.563,1.545c1.729-1.277,3.761-1.492,4.508-0.477c0.749,1.016-0.055,2.891-1.784,4.168c-1.73,1.275-1.407,2.584,0.72,2.904c2.128,0.32,3.714,1.604,3.525,2.852C258.708,175.854,256.815,176.611,254.688,176.291z'
+
     const COUNTRY_ART = {
-      // Korean folk tiger head with the taeguk ring and trigram bars: the
-      // traditional "taeguk tiger" motif (solid silhouette, engraved details).
+      // Korean minhwa scene in a 264x32 (aspect-true) space: red sun disc, pine
+      // branch and cloud bands behind a symmetric folk tiger mask, with a Korean
+      // flag trigram set on the right. Hero mask sits in the text-free middle.
       korea: [
+        { d: 'M24 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12Z', opacity: .12 },
+        { d: 'M44 29C44 25 48 23 52 25C54 22 60 22 62 25C66 24 70 26 68 29C64 30 48 30 44 29Z', opacity: .08 },
         {
-          d: 'M72 14L69 6L76 10C78 9 82 9 84 10L91 6L88 14C92 15 94 18 94 21C94 26 90 29 86 29C83 31 79 31 76 29C71 29 67 26 67 21C67 18 69 15 72 14Z'
-            + 'M74.5 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0Z'
-            + 'M81.5 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0Z'
-            + 'M79 22H82L80.5 25Z'
-            + 'M75.5 12.6H77.5V14H75.5Z'
-            + 'M79.5 11.8H81.5V13.2H79.5Z'
-            + 'M83.5 12.6H85.5V14H83.5Z',
-          rule: 'evenodd',
+          d: 'M34 30C38 24 44 20 52 17L53 19C46 22 41 26 38 30Z'
+            + 'M50 17C52 12 57 10 62 12C58 14 55 16 53 19Z'
+            + 'M57 15C61 11 66 10 71 12C67 14 63 16 60 19Z'
+            + 'M40 23C43 18 47 15 51 16C48 18 45 21 43 24Z',
+          opacity: .14,
         },
-        'M120 14a6 6 0 1 0 0 12a6 6 0 1 0 0-12Z M120 16.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z',
-        'M131 15H138V16.4H131Z',
-        'M131 19.3H138V20.7H131Z',
-        'M131 23.6H138V25H131Z',
+        {
+          d: 'M99 14L94 4L102 10C104 9 110 9 112 10L120 4L115 14C119 15 121 18 121 22C121 27 116 30 109 30C102 30 97 27 97 22C97 18 99 15 99 14Z'
+            + 'M98 13L96 7L100.5 10Z'
+            + 'M116 13L118 7L113.5 10Z'
+            + 'M100.5 20.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z'
+            + 'M109.5 20.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z'
+            + 'M102 12.4H104V13.6H102Z'
+            + 'M105.5 11.8H108.5V13H105.5Z'
+            + 'M110 12.4H112V13.6H110Z'
+            + 'M104.5 23H109.5L107 25.5Z'
+            + 'M103.4 27H110.6V28H103.4Z',
+          rule: 'evenodd', opacity: .24, transform: 'translate(107 30) scale(0.85) translate(-107 -30)',
+        },
+        { d: 'M97 21L91 19.5L97 22.2Z', opacity: .18, transform: 'translate(107 30) scale(0.85) translate(-107 -30)' },
+        { d: 'M117 21L123 19.5L117 22.2Z', opacity: .18, transform: 'translate(107 30) scale(0.85) translate(-107 -30)' },
+        { d: 'M196 13.5H212V15H196Z', opacity: .14 },
+        { d: 'M196 17.8H202.5V19.3H196Z', opacity: .14 },
+        { d: 'M205.5 17.8H212V19.3H205.5Z', opacity: .14 },
+        { d: 'M196 22.1H212V23.6H196Z', opacity: .14 },
       ],
-      // Ukiyo-e print: Mt Fuji with a snow cap, a Hokusai style cresting wave,
-      // the rising sun and a torii gate (static woodblock silhouette).
+      // Ukiyo-e print in a 264x32 space: distant snow-capped Fuji, auspicious
+      // cloud band, Hokusai's clawed wave as the hero in the middle gap and two
+      // cherry blossoms from the same CC0 artwork as accents.
       japan: [
+        { d: 'M66 3.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11Z', opacity: .12 },
         {
-          d: 'M92 29C100 20 106 14 109 11C112 14 118 20 126 29Z'
-            + 'M105 15C107 13 111 13 113 15L111 18L108 16Z',
-          rule: 'evenodd',
+          d: 'M148 30C164 25 180 14 196 6C212 14 228 25 244 30Z'
+            + 'M189.5 12C191 8.5 194 6.5 196 6C198 6.5 201 8.5 202.5 12L198 16.5L196 14.5L194 16.5Z',
+          rule: 'evenodd', opacity: .13,
         },
-        'M12 29C14 20 20 15 30 15C38 15 43 20 45 25C38 22 32 24 29 29Z',
-        'M30 15C30 8 37 5 43 10C47 4 55 6 55 12C55 16 51 18 47 16C49 12 45 10 43 14C40 10 33 11 32 15Z',
-        'M60 29C64 25.5 70 25.5 74 29Z',
-        'M134 5a5 5 0 1 0 0 10a5 5 0 1 0 0-10Z',
-        'M138 29V20H140V29Z',
-        'M148 29V20H150V29Z',
-        'M136 20H152V21.6H136Z',
-        'M139.5 16.4H148.5V18H139.5Z',
+        { d: 'M150 29C150 25 155 23 159 25C161 22 167 22 169 25C173 24 177 26 175 29C171 30 154 30 150 29Z', opacity: .07 },
+        {
+          d: 'M80 30C80 20 89 11 102 9C113 7 124 12 129 20C121 15 110 16 106 22C114 22 119 26 120 30Z'
+            + 'M102 9C98 5 91 5 87 9C91 7 96 9 100 13Z'
+            + 'M108 8C107 4 102 2 97 4C101 4 104 6 106 10Z',
+          opacity: .2, transform: 'translate(104 30) scale(0.87) translate(-104 -30)',
+        },
+        { d: SAKURA_PETALS_PATH, transform: 'translate(129 5.4) scale(0.085)', opacity: .26 },
+        { d: SAKURA_CENTER_PATH, transform: 'translate(129 5.4) scale(0.085)', opacity: .26 },
+        { d: SAKURA_PETALS_PATH, transform: 'translate(165.2 7.7) scale(0.06)', opacity: .2 },
+        { d: SAKURA_CENTER_PATH, transform: 'translate(165.2 7.7) scale(0.06)', opacity: .2 },
       ],
     }
     // Microsoft Office inspired colour palette; every swatch carries its own
@@ -143,8 +166,6 @@ window.__ModuleLoader__.load({
     ]
     // Cherry blossom from the CC0 SVGRepo "cherry-blossom" flower: five
     // notched petals plus the small centre detail.
-    const SAKURA_PETALS_PATH = 'M266.146,183.011c38.797,11.465,26.51-50.785-4.785-24.51c-1.541,1.295-2.043,1.016-0.678-0.635c25.672-30.996-38.6-42.023-24.368-2.543c0.334,0.926,0.014,1.045-0.517,0.16c-22.221-37.119-54.038,23.451-11.018,21.551c1.808-0.08,1.918,0.344,0.174,0.746c-40.99,9.488,11.184,56.52,17.734,17.27c0.306-1.828,0.551-1.553,0.616,0.41c1.252,36.951,55.334,5.959,22.626-11.701C263.967,182.697,264.003,182.376,266.146,183.011z'
-    const SAKURA_CENTER_PATH = 'M254.688,176.291c-2.128-0.32-2.822,0.832-1.546,2.564c1.275,1.73,1.491,3.76,0.478,4.508s-2.891-0.055-4.167-1.785s-2.585-1.408-2.906,0.719c-0.319,2.127-1.604,3.715-2.851,3.525c-1.247-0.188-2.005-2.082-1.685-4.209s-0.833-2.822-2.562-1.545c-1.73,1.277-3.76,1.492-4.509,0.477c-0.749-1.014,0.055-2.889,1.785-4.166c1.729-1.277,1.406-2.586-0.722-2.906c-2.127-0.32-3.713-1.604-3.523-2.852c0.188-1.246,2.082-2.004,4.21-1.684c2.127,0.32,2.821-0.832,1.545-2.563c-1.277-1.732-1.491-3.76-0.478-4.51c1.016-0.748,2.891,0.055,4.167,1.787c1.276,1.73,2.584,1.406,2.904-0.721c0.321-2.127,1.604-3.713,2.852-3.525s2.006,2.082,1.685,4.209c-0.32,2.127,0.833,2.822,2.563,1.545c1.729-1.277,3.761-1.492,4.508-0.477c0.749,1.016-0.055,2.891-1.784,4.168c-1.73,1.275-1.407,2.584,0.72,2.904c2.128,0.32,3.714,1.604,3.525,2.852C258.708,175.854,256.815,176.611,254.688,176.291z'
     const SAKURA_VIEWBOX = '200 126 94 90'
     const SAKURA_PETALS = [
       { left: '6%', delay: '0s', duration: '6.8s', size: 12 },
@@ -208,9 +229,9 @@ window.__ModuleLoader__.load({
 .bs-wave::after{background-size:44px 100%;opacity:.35;animation:bs-wave-b 9s linear infinite}
 .bs-bubble{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none;will-change:transform,opacity;animation:bs-bubble 3.2s ease-in-out infinite}
 .bs-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;contain:paint}
-.bs-country{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.9) 10%,#000 30%,#000 72%,rgba(0,0,0,.55) 88%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.9) 10%,#000 30%,#000 72%,rgba(0,0,0,.55) 88%,transparent 100%)}
+.bs-country{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;border-radius:inherit;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 100%)}
 .bs-country svg{display:block;width:100%;height:100%}
-.bs-clouds{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 68%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(90deg,#000 0,#000 68%,rgba(0,0,0,.35) 100%)}
+.bs-clouds{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;border-radius:inherit;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 68%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(90deg,#000 0,#000 68%,rgba(0,0,0,.35) 100%)}
 .bs-clouds::before,.bs-clouds::after{content:"";position:absolute;top:0;left:0;height:100%;background-image:var(--bs-cloud);background-repeat:repeat;will-change:transform;backface-visibility:hidden}
 .bs-clouds::before{width:calc(100% + 80px);background-size:80px 40px;opacity:.2;animation:bs-cloud-drift-a 26s linear infinite}
 .bs-clouds::after{width:calc(100% + 120px);background-size:120px 60px;opacity:.11;animation:bs-cloud-drift-b 46s linear infinite}
@@ -742,23 +763,25 @@ window.__ModuleLoader__.load({
               animationDelay: dot.delay, animationDuration: dot.duration,
             },
           }))),
+        hasBalance && h('span', { className: 'bs-gloss', 'aria-hidden': true }),
         hasBalance && COUNTRY_ART[effect] && h('span', {
           className: 'bs-country', 'aria-hidden': true,
-          style: { color: ink.ink, opacity: .3 },
+          style: { color: ink.ink, opacity: .95 },
         },
         h('svg', {
-          viewBox: '0 0 160 32', preserveAspectRatio: 'none', 'aria-hidden': true,
+          viewBox: '0 0 264 32', preserveAspectRatio: 'xMidYMax meet', 'aria-hidden': true,
         }, COUNTRY_ART[effect].map((entry, index) => (typeof entry === 'string'
           ? h('path', { key: index, d: entry, fill: 'currentColor' })
           : h('path', {
             key: index, d: entry.d, fill: 'currentColor',
             fillRule: entry.rule === 'evenodd' ? 'evenodd' : undefined,
+            opacity: entry.opacity,
+            transform: entry.transform,
           }))))),
         hasBalance && effect === 'clouds' && h('span', {
           className: 'bs-clouds', 'aria-hidden': true,
           style: { '--bs-cloud': cloudTile(ink.ink) },
         }),
-        hasBalance && h('span', { className: 'bs-gloss', 'aria-hidden': true }),
         hasBalance && h('span', { className: 'bs-rim', 'aria-hidden': true }),
         hasBalance && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
           className: 'bs-warnmark', 'aria-hidden': true,
