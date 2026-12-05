@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.17.0
+// v2.18.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -33,12 +33,9 @@ window.__ModuleLoader__.load({
       warningLine: 20,
       fillLow: '#FFD400',
       fillHigh: '#87CEEB',
-      backgroundImage: '',
       effect: 'wave',
     }
 
-    const MAX_IMAGE_BYTES = 520000
-    const MAX_SOURCE_BYTES = 25 * 1024 * 1024
     const REFRESH_MS = 15000
     const RETRY_MS = 2500
     const RETRY_MAX_MS = 15000
@@ -104,8 +101,7 @@ window.__ModuleLoader__.load({
 
     const CSS = `
 .bs-slot{width:100%;display:flex;justify-content:center;padding:0 10px 8px;box-sizing:border-box}
-.bs-pill{position:relative;display:flex;align-items:center;gap:6px;width:100%;height:32px;box-sizing:border-box;padding:0 4px 0 12px;border-radius:999px;overflow:hidden;background:#e4e9ef;box-shadow:0 2px 10px rgba(20,33,43,.14),0 0 0 1px rgba(20,33,43,.10),inset 0 1px 0 rgba(255,255,255,.6);background-size:cover;background-position:center;isolation:isolate}
-.bs-pill-image::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.28);pointer-events:none;z-index:0}
+.bs-pill{position:relative;display:flex;align-items:center;gap:6px;width:100%;height:32px;box-sizing:border-box;padding:0 4px 0 12px;border-radius:999px;overflow:hidden;background:#e4e9ef;box-shadow:0 2px 10px rgba(20,33,43,.14),0 0 0 1px rgba(20,33,43,.10),inset 0 1px 0 rgba(255,255,255,.6);isolation:isolate}
 .bs-liquid{position:absolute;left:0;top:0;bottom:0;z-index:0;overflow:hidden;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0));contain:paint;transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-wave{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .bs-wave::before,.bs-wave::after{content:"";position:absolute;left:0;top:0;bottom:0;width:200%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='32' viewBox='0 0 96 32'%3E%3Cpath d='M0 19 C 16 8, 32 8, 48 19 C 64 30, 80 30, 96 19 V32 H0 Z' fill='%23ffffff' fill-opacity='0.5'/%3E%3C/svg%3E");background-repeat:repeat-x;background-size:64px 100%;opacity:.6;will-change:transform}
@@ -165,14 +161,6 @@ window.__ModuleLoader__.load({
 .bs-input:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#247bbf));outline-offset:1px}
 .bs-select{box-sizing:border-box;height:28px;padding:2px 6px;border:.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l1,#ccc));border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-card-tile-fill,transparent);color:var(--dsw-alias-label-primary,#222);font:inherit;cursor:pointer}
 .bs-select:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#247bbf));outline-offset:1px}
-.bs-bg{display:flex;align-items:center;gap:8px}
-.bs-thumb{flex:none;width:44px;height:28px;border-radius:var(--dsw-radius-sm,6px);border:.5px solid var(--dsw-alias-border-l1,transparent);background-color:var(--dsw-alias-card-tile-fill,transparent);background-size:cover;background-position:center}
-.bs-bg-actions{display:flex;flex-wrap:wrap;gap:6px}
-.bs-btn{height:26px;padding:2px 10px;border:.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l1,#ccc));border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-button-floating-fill,transparent);color:var(--dsw-alias-label-primary,#222);font-size:12px;line-height:18px;cursor:pointer}
-.bs-btn:hover{background:var(--dsw-alias-card-fill-hover,rgba(0,0,0,.06))}
-.bs-btn:disabled{opacity:.55;cursor:default}
-.bs-btn-danger{color:var(--dsw-alias-state-error-primary,#d33)}
-.bs-note{font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary,#888)}
 .bs-error{font-size:11px;line-height:15px;color:var(--dsw-alias-state-error-primary,#d33)}
 `
 
@@ -291,8 +279,6 @@ window.__ModuleLoader__.load({
     /** Fixed popover with the small settings; portaled to document.body. */
     function SettingsPanel({ form, config, t, anchorRect, anchorEl, onClose }) {
       const panelRef = useRef(null)
-      const fileRef = useRef(null)
-      const [busy, setBusy] = useState(false)
       const [error, setError] = useState('')
       const [draftEffect, setDraftEffect] = useState(EFFECTS.includes(config.effect) ? config.effect : 'wave')
       const [pos, setPos] = useState(() => {
@@ -393,86 +379,6 @@ window.__ModuleLoader__.load({
           .catch(reportSaveFailure)
       }
 
-      const encode = (image, maxDim, quality) => {
-        const scale = Math.min(1, maxDim / Math.max(image.width, image.height))
-        const width = Math.max(1, Math.round(image.width * scale))
-        const height = Math.max(1, Math.round(image.height * scale))
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const context = canvas.getContext('2d')
-        // JPEG has no alpha channel: fill an opaque backdrop first so
-        // transparent PNGs do not become black.
-        context.fillStyle = '#ffffff'
-        context.fillRect(0, 0, width, height)
-        context.drawImage(image, 0, 0, width, height)
-        return canvas.toDataURL('image/jpeg', quality)
-      }
-
-      const applyBackground = async (dataUrl) => {
-        try {
-          const ok = await form.set('backgroundImage', dataUrl)
-          if (!ok) reportSaveFailure()
-        } catch {
-          reportSaveFailure()
-        } finally {
-          setBusy(false)
-        }
-      }
-
-      const pickImage = (file) => {
-        if (!file) return
-        const looksImage = file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(file.name)
-        if (!looksImage) {
-          setError(t('settings.badType'))
-          return
-        }
-        if (file.size > MAX_SOURCE_BYTES) {
-          setError(t('settings.tooLarge'))
-          return
-        }
-        setError('')
-        setBusy(true)
-        const reader = new FileReader()
-        reader.onerror = () => { setBusy(false); setError(t('settings.readFailed')) }
-        reader.onload = () => {
-          const image = new Image()
-          image.onerror = () => { setBusy(false); setError(t('settings.readFailed')) }
-          image.onload = () => {
-            try {
-              let url = encode(image, 1280, 0.82)
-              if (url.length > MAX_IMAGE_BYTES) url = encode(image, 800, 0.72)
-              if (url.length > MAX_IMAGE_BYTES) url = encode(image, 480, 0.62)
-              if (url.length > MAX_IMAGE_BYTES) {
-                setBusy(false)
-                setError(t('settings.tooLarge'))
-                return
-              }
-              void applyBackground(url)
-            } catch {
-              setBusy(false)
-              setError(t('settings.readFailed'))
-            }
-          }
-          image.src = reader.result
-        }
-        reader.readAsDataURL(file)
-      }
-
-      const removeBackground = async () => {
-        if (busy) return
-        setError('')
-        setBusy(true)
-        try {
-          const ok = await form.set('backgroundImage', '')
-          if (!ok) reportSaveFailure()
-        } catch {
-          reportSaveFailure()
-        } finally {
-          setBusy(false)
-        }
-      }
-
       return ReactDOM.createPortal(
         h('div', {
           ref: panelRef, className: 'bs-pop', role: 'dialog',
@@ -500,34 +406,7 @@ window.__ModuleLoader__.load({
             value: draftEffect,
             onChange: (event) => { setDraftEffect(event.target.value); saveEffect(event.target.value) },
           }, EFFECTS.map(id => h('option', { key: id, value: id }, t(`effect.${id}`))))),
-        h('div', { className: 'bs-row' },
-          h('span', { className: 'bs-row-label' }, t('settings.background')),
-          h('div', { className: 'bs-bg' },
-            h('div', {
-              className: 'bs-thumb',
-              style: config.backgroundImage
-                ? { backgroundImage: `url("${config.backgroundImage}")` }
-                : undefined,
-            }),
-            h('div', { className: 'bs-bg-actions' },
-              h('button', {
-                type: 'button', className: 'bs-btn', disabled: busy,
-                onClick: () => fileRef.current && fileRef.current.click(),
-              }, busy ? t('settings.saving') : t('settings.choose')),
-              h('button', {
-                type: 'button', className: 'bs-btn bs-btn-danger', disabled: busy || !config.backgroundImage,
-                onClick: () => { void removeBackground() },
-              }, t('settings.remove')))),
-          h('span', { className: 'bs-note' }, t('settings.backgroundHint'))),
-        error ? h('span', { className: 'bs-error', role: 'alert' }, error) : null,
-        h('input', {
-          ref: fileRef, type: 'file', accept: 'image/*',
-          style: { display: 'none' },
-          onChange: (event) => {
-            pickImage(event.target.files && event.target.files[0])
-            event.target.value = ''
-          },
-        })),
+        error ? h('span', { className: 'bs-error', role: 'alert' }, error) : null),
         document.body)
     }
 
@@ -579,25 +458,22 @@ window.__ModuleLoader__.load({
       const fillLow = validColor(config.fillLow) ? config.fillLow : FALLBACK.fillLow
       const fillHigh = validColor(config.fillHigh) ? config.fillHigh : FALLBACK.fillHigh
       const fill = low ? fillLow : fillHigh
-      const background = typeof config.backgroundImage === 'string' ? config.backgroundImage : ''
       const hasBalance = typeof balanceText === 'string' && balanceText.length > 0
       const balanceLabel = `${t('widget.balance')} ${formatMoney(hasBalance ? balanceText : '', currency)}`
       const warningLabel = `${t('widget.warning')} ${formatMoney(warningLine, currency)}`
 
       const dark = themeSnapshot.dark
-      const pillStyle = background
-        ? { backgroundImage: `url("${background}")` }
-        : hasBalance
-          ? {
-            background: dark
-              ? `linear-gradient(135deg, color-mix(in srgb, ${fill} 84%, #ffffff) 0%, color-mix(in srgb, ${fill} 96%, #1b1d20) 46%, color-mix(in srgb, ${fill} 84%, #121417) 100%)`
-              : `linear-gradient(135deg, color-mix(in srgb, ${fill} 74%, #ffffff) 0%, ${fill} 48%, color-mix(in srgb, ${fill} 86%, #22303c) 100%)`,
-            boxShadow: dark
-              ? '0 2px 14px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.35)'
-              : '0 2px 10px rgba(20,33,43,.16), 0 0 0 1px rgba(20,33,43,.12), inset 0 1px 0 rgba(255,255,255,.45)',
-            '--bs-mark': `color-mix(in srgb, ${fill} 50%, #202a34)`,
-          }
-          : { background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 9%, var(--dsw-specific-input-major, #ffffff))' }
+      const pillStyle = hasBalance
+        ? {
+          background: dark
+            ? `linear-gradient(135deg, color-mix(in srgb, ${fill} 84%, #ffffff) 0%, color-mix(in srgb, ${fill} 96%, #1b1d20) 46%, color-mix(in srgb, ${fill} 84%, #121417) 100%)`
+            : `linear-gradient(135deg, color-mix(in srgb, ${fill} 74%, #ffffff) 0%, ${fill} 48%, color-mix(in srgb, ${fill} 86%, #22303c) 100%)`,
+          boxShadow: dark
+            ? '0 2px 14px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.35)'
+            : '0 2px 10px rgba(20,33,43,.16), 0 0 0 1px rgba(20,33,43,.12), inset 0 1px 0 rgba(255,255,255,.45)',
+          '--bs-mark': `color-mix(in srgb, ${fill} 50%, #202a34)`,
+        }
+        : { background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 9%, var(--dsw-specific-input-major, #ffffff))' }
       const emptyStyle = {
         background: dark
           ? 'linear-gradient(180deg, rgba(255,255,255,.76) 0%, rgba(255,255,255,.54) 100%)'
@@ -613,7 +489,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'bs-slot' },
         h('style', null, CSS),
         h('div', {
-          className: `bs-pill${background ? ' bs-pill-image' : ''}${hasBalance ? '' : ' bs-pill-neutral'}`,
+          className: `bs-pill${hasBalance ? '' : ' bs-pill-neutral'}`,
           style: pillStyle,
         },
         hasBalance && h('span', { className: 'bs-liquid', style: { width: `${liquidPercent}%` } },
@@ -737,15 +613,7 @@ window.__ModuleLoader__.load({
             'effect.sakura': '樱花飘落',
             'effect.meteor': '流星',
             'effect.snow': '雪花',
-            'settings.background': '背景图片',
-            'settings.choose': '选择图片…',
-            'settings.remove': '移除背景',
-            'settings.backgroundHint': '图片会保存在本地配置中，作为状态条背景。',
-            'settings.badType': '请选择图片文件。',
-            'settings.readFailed': '无法读取该图片。',
-            'settings.tooLarge': '图片太大，请换一张更小的图片。',
             'settings.saveFailed': '保存失败，请重试。',
-            'settings.saving': '处理中…',
           },
           en: {
             'widget.balance': 'Balance',
@@ -766,15 +634,7 @@ window.__ModuleLoader__.load({
             'effect.sakura': 'Cherry blossoms',
             'effect.meteor': 'Meteors',
             'effect.snow': 'Snowflakes',
-            'settings.background': 'Background image',
-            'settings.choose': 'Choose image…',
-            'settings.remove': 'Remove background',
-            'settings.backgroundHint': 'The image is stored with your local settings and used as the bar background.',
-            'settings.badType': 'Please choose an image file.',
-            'settings.readFailed': 'Could not read this image.',
-            'settings.tooLarge': 'The image is too large. Please choose a smaller one.',
             'settings.saveFailed': 'Saving failed. Please try again.',
-            'settings.saving': 'Working…',
           },
         }), 'balance-status: dictionaries')
 

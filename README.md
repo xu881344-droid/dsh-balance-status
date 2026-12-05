@@ -1,6 +1,6 @@
 # DSH 余额状态条 · Balance Status Bar
 
-> 一个为 **DeepSeek Harness (DSH)** 打造的液态玻璃余额状态条插件：实时读取账号充值余额，以水波 / 枫叶 / 雨滴 / 樱花 / 流星 / 雪花六种动态效果展示，支持自定义背景图与预警线。
+> 一个为 **DeepSeek Harness (DSH)** 打造的液态玻璃余额状态条插件：实时读取账号充值余额，以水波 / 枫叶 / 雨滴 / 樱花 / 流星 / 雪花六种动态效果展示，支持预警线与满格金额设置。
 
 ![preview](docs/preview.svg)
 
@@ -25,7 +25,6 @@
   | 雪花 | 六臂雪花晶体缓缓飘落、轻微摇摆旋转，伴细微雪尘 |
 - **消耗可视化**：液体高度 = 余额 / 满格金额，白色部分表示已消耗比例；
 - **预警刻度**：预警线在条上以玻璃刻度标记，余额低于预警线时整条变高亮黄，高于时为天蓝；
-- **自定义背景**：可从本地选择图片作为状态条背景（自动压缩），可随时移除；
 - **性能优先**：全部动画仅使用 CSS `transform` / `opacity`（GPU 合成），支持系统「减少动态效果」。
 
 ## 📦 安装
@@ -61,7 +60,6 @@
 | 预警线 | 余额低于该值整条变高亮黄，高于变天蓝，同时在条上显示刻度 |
 | 满格金额 | 液体 100% 对应的金额（一般填你的充值总额），液体高度 = 余额 ÷ 满格金额 |
 | 动态效果 | 水波 / 枫叶飘落 / 雨滴波纹 / 樱花飘落 / 流星 |
-| 背景图片 | 从本地选择图片作为状态条背景，支持移除 |
 
 设置通过 DSH 设置服务持久化到 profile 配置中，重启后保留。
 
@@ -110,7 +108,7 @@ pnpm install          # 仅安装宿主端依赖
 
 ## English
 
-**Balance Status Bar** is a liquid-glass balance plugin for **DeepSeek Harness**: it reads your account recharge balance through the account Remote and renders it as a glass capsule at the sidebar foot, with five selectable ambient effects (waves, maple leaves, rhythmic raindrops, cherry blossoms, meteors), a warning-line tick, a consumed-amount white region, and an optional local background image. Light and dark themes are supported automatically.
+**Balance Status Bar** is a liquid-glass balance plugin for **DeepSeek Harness**: it reads your account recharge balance through the account Remote and renders it as a glass capsule at the sidebar foot, with six selectable ambient effects (waves, maple leaves, rhythmic raindrops, cherry blossoms, meteors, snowflakes), a warning-line tick and a consumed-amount white region. Light and dark themes are supported automatically.
 
 Install: clone the repository, run `pnpm install` inside the folder (the bundle is loaded as a link, so its host-side dependency must resolve locally), then add the folder from DSH → Plugins → Add plugin, and restart DSH.
 

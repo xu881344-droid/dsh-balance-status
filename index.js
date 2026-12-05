@@ -18,9 +18,7 @@ export const Config = z.object({
   fillLow: z.string().default('#FFD400').volatile(),
   /** Fill color while the balance is at or above the warning line. */
   fillHigh: z.string().default('#87CEEB').volatile(),
-  /** Optional background image (data URL) chosen by the user. */
-  backgroundImage: z.string().default('').volatile(),
-  /** Ambient surface effect: wave | maple | rain | sakura | meteor. */
+  /** Ambient surface effect: wave | maple | rain | sakura | meteor | snow. */
   effect: z.string().default('wave').volatile(),
 })
 
