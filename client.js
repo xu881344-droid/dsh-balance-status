@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.20.0
+// v2.20.1
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -177,9 +177,8 @@ window.__ModuleLoader__.load({
 .bs-wave::after{background-size:44px 100%;opacity:.35;animation:bs-wave-b 9s linear infinite}
 .bs-bubble{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none;will-change:transform,opacity;animation:bs-bubble 3.2s ease-in-out infinite}
 .bs-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;contain:paint}
-.bs-country{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit}
-.bs-country-strip{position:absolute;left:0;top:0;bottom:0;width:200%;display:flex;will-change:transform;animation:bs-country-scroll 34s linear infinite}
-.bs-country-strip svg{width:50%;height:100%;display:block}
+.bs-country{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.9) 10%,#000 30%,#000 72%,rgba(0,0,0,.55) 88%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.9) 10%,#000 30%,#000 72%,rgba(0,0,0,.55) 88%,transparent 100%)}
+.bs-country svg{display:block;width:100%;height:100%}
 .bs-maple{position:absolute;top:-16px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-fall 6s linear infinite}
 .bs-maple svg,.bs-sakura svg{display:block;width:100%;height:100%;overflow:visible}
 .bs-sakura{position:absolute;top:-16px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-fall 7s linear infinite}
@@ -200,7 +199,6 @@ window.__ModuleLoader__.load({
 .bs-rim{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,33,43,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,33,43,.12)}
 .bs-warnmark{position:absolute;top:2px;bottom:2px;width:2.5px;z-index:2;border-radius:2px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,var(--bs-mark,#7a5c00) 20%,var(--bs-mark,#7a5c00) 80%,rgba(255,255,255,.95) 100%);box-shadow:0 0 0 1px rgba(255,255,255,.45),0 0 5px rgba(20,33,43,.22),inset 0 0 1px rgba(255,255,255,.55);animation:bs-mark-glow 3.8s ease-in-out infinite;transition:left .65s cubic-bezier(.22,.61,.36,1)}
 @keyframes bs-mark-glow{0%,100%{opacity:.9}50%{opacity:1}}
-@keyframes bs-country-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .bs-content{position:relative;z-index:3;display:flex;align-items:baseline;gap:6px;flex:1 1 auto;min-width:0;color:#0d1721;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .bs-amount{min-width:0;font-size:12px;font-weight:700;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .bs-amount-pulse{animation:bs-pulse .6s ease}
@@ -223,7 +221,7 @@ window.__ModuleLoader__.load({
 @keyframes bs-snow-fall-a{0%{transform:translate3d(0,-20px,0) rotate(-8deg)}18%{transform:translate3d(7px,4px,0) rotate(14deg)}36%{transform:translate3d(-4px,16px,0) rotate(-12deg)}54%{transform:translate3d(8px,28px,0) rotate(16deg)}72%{transform:translate3d(-5px,40px,0) rotate(-8deg)}100%{transform:translate3d(1px,56px,0) rotate(2deg)}}
 @keyframes bs-snow-fall-b{0%{transform:translate3d(0,-20px,0) rotate(7deg)}18%{transform:translate3d(-7px,4px,0) rotate(-13deg)}36%{transform:translate3d(5px,16px,0) rotate(11deg)}54%{transform:translate3d(-8px,28px,0) rotate(-15deg)}72%{transform:translate3d(4px,40px,0) rotate(7deg)}100%{transform:translate3d(-1px,56px,0) rotate(-2deg)}}
 @keyframes bs-snow-dust-fall{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.85}88%{opacity:.45}100%{transform:translate3d(-5px,52px,0);opacity:0}}
-@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash,.bs-snow,.bs-snow-dust,.bs-country-strip{animation:none}.bs-liquid,.bs-empty,.bs-meniscus,.bs-warnmark{transition:none}}
+@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash,.bs-snow,.bs-snow-dust{animation:none}.bs-liquid,.bs-empty,.bs-meniscus,.bs-warnmark{transition:none}}
 .bs-pop{position:fixed;z-index:1000;width:252px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--dsw-alias-border-l1,transparent);border-radius:var(--dsw-radius-xl,12px);background:var(--dsw-specific-input-major,#fff);box-shadow:var(--dsw-shadow-lv2,0 4px 16px rgba(0,0,0,.18));font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary,#222)}
 .bs-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bs-pop-title{font-size:13px;font-weight:600}
@@ -708,15 +706,11 @@ window.__ModuleLoader__.load({
           className: 'bs-country', 'aria-hidden': true,
           style: { color: ink.ink, opacity: .3 },
         },
-        h('span', {
-          className: 'bs-country-strip',
-          style: { animationDirection: (EFFECTS.indexOf(effect) % 2) ? 'reverse' : 'normal' },
-        },
-        [0, 1].map(copy => h('svg', {
-          key: copy, viewBox: '0 0 160 32', preserveAspectRatio: 'none', 'aria-hidden': true,
+        h('svg', {
+          viewBox: '0 0 160 32', preserveAspectRatio: 'none', 'aria-hidden': true,
         }, COUNTRY_ART[effect].map((d, index) => h('path', {
           key: index, d, fill: 'currentColor', fillRule: 'evenodd',
-        })))))),
+        })))),
         hasBalance && h('span', { className: 'bs-gloss', 'aria-hidden': true }),
         hasBalance && h('span', { className: 'bs-rim', 'aria-hidden': true }),
         hasBalance && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
