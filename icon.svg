@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <clipPath id="bs-track-clip-a">
+      <rect x="6" y="9" width="24" height="5" rx="2.5"/>
+    </clipPath>
+    <clipPath id="bs-track-clip-b">
+      <rect x="6" y="22" width="24" height="5" rx="2.5"/>
+    </clipPath>
+  </defs>
+  <rect x="6" y="9" width="24" height="5" rx="2.5" fill="#d3d9e0"/>
+  <g clip-path="url(#bs-track-clip-a)">
+    <rect x="6" y="9" width="9" height="5" fill="#FFD400"/>
+  </g>
+  <rect x="14" y="7" width="1.8" height="9" rx="0.9" fill="#FFD400"/>
+  <rect x="6" y="22" width="24" height="5" rx="2.5" fill="#d3d9e0"/>
+  <g clip-path="url(#bs-track-clip-b)">
+    <rect x="6" y="22" width="24" height="5" fill="#87CEEB"/>
+  </g>
+</svg>

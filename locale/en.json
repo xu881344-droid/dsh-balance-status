@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Balance status bar",
+    "description": "Shows the account recharge balance as a water-wave pill bar at the sidebar foot, above the Settings seat. The fill is highlight yellow while the balance is below the warning line and sky blue at or above it; the 余额 and 预警线 labels sit inside the bar. The gear opens a small panel to edit the warning line and to choose an image from your own library as the bar background.",
+    "detail": "docs/DETAIL.md"
+  }
+}

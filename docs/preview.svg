@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <defs>
+    <clipPath id="bs-pv-pill-a">
+      <rect x="40" y="52" width="560" height="64" rx="32"/>
+    </clipPath>
+    <clipPath id="bs-pv-pill-b">
+      <rect x="40" y="184" width="560" height="64" rx="32"/>
+    </clipPath>
+    <linearGradient id="bs-pv-wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.38"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#bs-pv-pill-a)">
+    <rect x="40" y="52" width="300" height="64" fill="#FFD400"/>
+    <rect x="340" y="52" width="260" height="64" fill="#FFD400"/>
+    <rect x="340" y="52" width="260" height="64" fill="#ffffff" fill-opacity="0.62"/>
+    <path d="M40 96 C 90 76, 140 76, 190 96 C 240 116, 290 116, 340 96 V116 H40 Z" fill="url(#bs-pv-wave)"/>
+    <path d="M40 104 C 100 88, 160 88, 220 104 C 280 120, 340 120, 400 104 V116 H40 Z" fill="url(#bs-pv-wave)" fill-opacity="0.7"/>
+  </g>
+  <rect x="40" y="52" width="560" height="64" rx="32" fill="none" stroke="#d7dbe2" stroke-width="1"/>
+  <g clip-path="url(#bs-pv-pill-b)">
+    <rect x="40" y="184" width="560" height="64" fill="#87CEEB"/>
+    <path d="M40 228 C 90 208, 140 208, 190 228 C 240 248, 290 248, 340 228 V248 H40 Z" fill="url(#bs-pv-wave)"/>
+    <path d="M40 236 C 100 220, 160 220, 220 236 C 280 252, 340 252, 400 236 V248 H40 Z" fill="url(#bs-pv-wave)" fill-opacity="0.7"/>
+  </g>
+  <rect x="40" y="184" width="560" height="64" rx="32" fill="none" stroke="#d7dbe2" stroke-width="1"/>
+</svg>

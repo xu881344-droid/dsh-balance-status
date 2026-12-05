@@ -1,0 +1,6 @@
+# Normalize line endings in the repository; keep assets untouched.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.zip binary

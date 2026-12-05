@@ -1,0 +1,56 @@
+{
+  "name": "@local/balance-status",
+  "version": "2.16.2",
+  "description": "Liquid-glass balance status bar for DeepSeek Harness: live account recharge balance with wave/maple/rain/sakura/meteor effects, warning line and custom background.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Tovan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xu881344-droid/dsh-balance-status.git"
+  },
+  "homepage": "https://github.com/xu881344-droid/dsh-balance-status#readme",
+  "bugs": {
+    "url": "https://github.com/xu881344-droid/dsh-balance-status/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "bundle",
+    "balance",
+    "status-bar",
+    "liquid-glass",
+    "effects"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.19.0"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-settings"]
+    }
+  }
+}

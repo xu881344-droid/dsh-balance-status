@@ -1,0 +1,857 @@
+/**
+ * Balance status bar — browser half.
+ * Copyright (c) 2026 Tovan. MIT License. Project: DSH Balance Status Bar.
+ *
+ * Renders a water-wave capsule bar in `sidebar.footer.action` (the full-width
+ * action stack directly above the Settings/account seat at the sidebar foot).
+ * The amount is the account's recharge balance (the same "充值余额" the
+ * account settings page shows), refreshed from the account Remote. Fill color:
+ * highlight yellow while the balance is below the warning line, sky blue at or
+ * above it; the remaining part keeps a pale tint of the same colour so the
+ * state never disappears at a small fill. The "余额" and "预警线" labels are
+ * embedded inside the capsule; the gear opens a small panel to edit the
+ * warning line and to pick an image from the user's own library as the
+ * background.
+ *
+ * Plain JavaScript on purpose: React arrives from the module table, the
+ * widget's own state lives in React, and settings read/write through the
+ * shared `configForms` service (namespace: balance-status).
+ */
+// v2.16.2
+window.__ModuleLoader__.load({
+  id: '@local/balance-status',
+  factory(require) {
+    const React = require('react')
+    const ReactDOM = require('react-dom')
+    const {
+      createElement: h, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
+    } = React
+
+    const NS = 'balance-status'
+
+    const FALLBACK = {
+      warningLine: 20,
+      fillLow: '#FFD400',
+      fillHigh: '#87CEEB',
+      backgroundImage: '',
+      effect: 'wave',
+    }
+
+    const MAX_IMAGE_BYTES = 520000
+    const MAX_SOURCE_BYTES = 25 * 1024 * 1024
+    const REFRESH_MS = 15000
+    const RETRY_MS = 2500
+    const RETRY_MAX_MS = 15000
+
+    const EFFECTS = ['wave', 'maple', 'rain', 'sakura', 'meteor']
+    // Eleven-point maple leaf matching the Canadian flag design. Path from
+    // Font Awesome Free 5.15.4 (brand icon "canadian-maple-leaf", CC BY 4.0),
+    // viewBox 0 0 512 512.
+    const MAPLE_PATH = 'M383.8 351.7c2.5-2.5 105.2-92.4 105.2-92.4l-17.5-7.5c-10-4.9-7.4-11.5-5-17.4 2.4-7.6 20.1-67.3 20.1-67.3s-47.7 10-57.7 12.5c-7.5 2.4-10-2.5-12.5-7.5s-15-32.4-15-32.4-52.6 59.9-55.1 62.3c-10 7.5-20.1 0-17.6-10 0-10 27.6-129.6 27.6-129.6s-30.1 17.4-40.1 22.4c-7.5 5-12.6 5-17.6-5C293.5 72.3 255.9 0 255.9 0s-37.5 72.3-42.5 79.8c-5 10-10 10-17.6 5-10-5-40.1-22.4-40.1-22.4S183.3 182 183.3 192c2.5 10-7.5 17.5-17.6 10-2.5-2.5-55.1-62.3-55.1-62.3S98.1 167 95.6 172s-5 9.9-12.5 7.5C73 177 25.4 167 25.4 167s17.6 59.7 20.1 67.3c2.4 6 5 12.5-5 17.4L23 259.3s102.6 89.9 105.2 92.4c5.1 5 10 7.5 5.1 22.5-5.1 15-10.1 35.1-10.1 35.1s95.2-20.1 105.3-22.6c8.7-.9 18.3 2.5 18.3 12.5S241 512 241 512h30s-5.8-102.7-5.8-112.8 9.5-13.4 18.4-12.5c10 2.5 105.2 22.6 105.2 22.6s-5-20.1-10-35.1 0-17.5 5-22.5z'
+    const MAPLE_LEAVES = [
+      { left: '6%', delay: '0s', duration: '6.2s', size: 13, color: '#D97B29' },
+      { left: '24%', delay: '1.8s', duration: '7.1s', size: 10, color: '#C4661F' },
+      { left: '46%', delay: '.8s', duration: '5.8s', size: 14, color: '#E08A3C' },
+      { left: '66%', delay: '2.6s', duration: '7.4s', size: 11, color: '#B85E1C' },
+      { left: '85%', delay: '3.4s', duration: '6.6s', size: 12, color: '#D97B29' },
+    ]
+    // Cherry blossom from the CC0 SVGRepo "cherry-blossom" flower: five
+    // notched petals plus the small centre detail.
+    const SAKURA_PETALS_PATH = 'M266.146,183.011c38.797,11.465,26.51-50.785-4.785-24.51c-1.541,1.295-2.043,1.016-0.678-0.635c25.672-30.996-38.6-42.023-24.368-2.543c0.334,0.926,0.014,1.045-0.517,0.16c-22.221-37.119-54.038,23.451-11.018,21.551c1.808-0.08,1.918,0.344,0.174,0.746c-40.99,9.488,11.184,56.52,17.734,17.27c0.306-1.828,0.551-1.553,0.616,0.41c1.252,36.951,55.334,5.959,22.626-11.701C263.967,182.697,264.003,182.376,266.146,183.011z'
+    const SAKURA_CENTER_PATH = 'M254.688,176.291c-2.128-0.32-2.822,0.832-1.546,2.564c1.275,1.73,1.491,3.76,0.478,4.508s-2.891-0.055-4.167-1.785s-2.585-1.408-2.906,0.719c-0.319,2.127-1.604,3.715-2.851,3.525c-1.247-0.188-2.005-2.082-1.685-4.209s-0.833-2.822-2.562-1.545c-1.73,1.277-3.76,1.492-4.509,0.477c-0.749-1.014,0.055-2.889,1.785-4.166c1.729-1.277,1.406-2.586-0.722-2.906c-2.127-0.32-3.713-1.604-3.523-2.852c0.188-1.246,2.082-2.004,4.21-1.684c2.127,0.32,2.821-0.832,1.545-2.563c-1.277-1.732-1.491-3.76-0.478-4.51c1.016-0.748,2.891,0.055,4.167,1.787c1.276,1.73,2.584,1.406,2.904-0.721c0.321-2.127,1.604-3.713,2.852-3.525s2.006,2.082,1.685,4.209c-0.32,2.127,0.833,2.822,2.563,1.545c1.729-1.277,3.761-1.492,4.508-0.477c0.749,1.016-0.055,2.891-1.784,4.168c-1.73,1.275-1.407,2.584,0.72,2.904c2.128,0.32,3.714,1.604,3.525,2.852C258.708,175.854,256.815,176.611,254.688,176.291z'
+    const SAKURA_VIEWBOX = '200 126 94 90'
+    const SAKURA_PETALS = [
+      { left: '6%', delay: '0s', duration: '6.8s', size: 12 },
+      { left: '23%', delay: '1.4s', duration: '7.5s', size: 10 },
+      { left: '43%', delay: '2.2s', duration: '6.4s', size: 13 },
+      { left: '64%', delay: '.7s', duration: '7.9s', size: 11 },
+      { left: '84%', delay: '3.0s', duration: '7.0s', size: 12 },
+    ]
+    // Several impact points across the liquid. Each point receives one drop per
+    // rhythm cycle: its rings expand quickly, then the surface stays still until
+    // the next drop. Phases are offset so drops land in a steady tick-tick-tick
+    // rhythm instead of one continuous stream.
+    const RAIN_RIPPLES = [
+      { left: '24%', top: '46%', phase: 0 },
+      { left: '50%', top: '54%', phase: 1.7 },
+      { left: '76%', top: '48%', phase: 3.4 },
+    ]
+    const RAIN_RING_COUNT = 3
+    const RAIN_RING_GAP = 0.22
+    const RAIN_RHYTHM = 5.1
+    const METEORS = [
+      { top: '2%', delay: '0s', duration: '4.6s' },
+      { top: '30%', delay: '1.8s', duration: '5.4s' },
+      { top: '56%', delay: '3.4s', duration: '4.9s' },
+    ]
+
+    const INK = '#14212b'
+
+    const CSS = `
+.bs-slot{width:100%;display:flex;justify-content:center;padding:0 10px 8px;box-sizing:border-box}
+.bs-pill{position:relative;display:flex;align-items:center;gap:6px;width:100%;height:32px;box-sizing:border-box;padding:0 4px 0 12px;border-radius:999px;overflow:hidden;background:#e4e9ef;box-shadow:0 2px 10px rgba(20,33,43,.14),0 0 0 1px rgba(20,33,43,.10),inset 0 1px 0 rgba(255,255,255,.6);background-size:cover;background-position:center;isolation:isolate}
+.bs-pill-image::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.28);pointer-events:none;z-index:0}
+.bs-liquid{position:absolute;left:0;top:0;bottom:0;z-index:0;overflow:hidden;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0));contain:paint;transition:width .65s cubic-bezier(.22,.61,.36,1)}
+.bs-wave{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.bs-wave::before,.bs-wave::after{content:"";position:absolute;left:0;top:0;bottom:0;width:200%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='32' viewBox='0 0 96 32'%3E%3Cpath d='M0 19 C 16 8, 32 8, 48 19 C 64 30, 80 30, 96 19 V32 H0 Z' fill='%23ffffff' fill-opacity='0.5'/%3E%3C/svg%3E");background-repeat:repeat-x;background-size:64px 100%;opacity:.6;will-change:transform}
+.bs-wave::before{animation:bs-wave-a 6s linear infinite}
+.bs-wave::after{background-size:44px 100%;opacity:.35;animation:bs-wave-b 9s linear infinite}
+.bs-bubble{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none;will-change:transform,opacity;animation:bs-bubble 3.2s ease-in-out infinite}
+.bs-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;contain:paint}
+.bs-maple{position:absolute;top:-16px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-fall 6s linear infinite}
+.bs-maple svg,.bs-sakura svg{display:block;width:100%;height:100%;overflow:visible}
+.bs-sakura{position:absolute;top:-16px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-fall 7s linear infinite}
+.bs-meteor{position:absolute;width:34px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.98));box-shadow:0 0 7px rgba(255,255,255,.8);opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform-origin:right center;animation:bs-meteor-fall 5s linear infinite}
+.bs-meteor::after{content:"";position:absolute;right:-1px;top:-1.5px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.95)}
+.bs-ripple{position:absolute;width:10px;height:10px;border:1.5px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 4px rgba(255,255,255,.4);transform:translate(-50%,-50%) scale(.2);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-ripple 4s linear infinite}
+.bs-splash{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 0 7px rgba(255,255,255,.85);transform:translate(-50%,-50%);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-splash 4s ease-out infinite}
+.bs-rain{position:absolute;top:-12px;width:1.5px;height:10px;border-radius:1px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.95));opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-rain-drop 1.9s linear infinite}
+.bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.85);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9px);mask-image:linear-gradient(90deg,transparent 0,#000 9px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
+.bs-meniscus{position:absolute;top:1px;bottom:1px;width:10px;z-index:2;border-radius:999px;pointer-events:none;background:radial-gradient(ellipse 62% 120% at 50% 50%,rgba(255,255,255,.5),rgba(255,255,255,0) 72%);filter:blur(.4px);transform:translateX(-50%);transition:left .65s cubic-bezier(.22,.61,.36,1),opacity .3s ease}
+.bs-gloss{position:absolute;top:0;left:0;right:0;height:48%;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 100%)}
+.bs-rim{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,33,43,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,33,43,.12)}
+.bs-warnmark{position:absolute;top:2px;bottom:2px;width:2.5px;z-index:2;border-radius:2px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,var(--bs-mark,#7a5c00) 20%,var(--bs-mark,#7a5c00) 80%,rgba(255,255,255,.95) 100%);box-shadow:0 0 0 1px rgba(255,255,255,.45),0 0 5px rgba(20,33,43,.22),inset 0 0 1px rgba(255,255,255,.55);animation:bs-mark-glow 3.8s ease-in-out infinite;transition:left .65s cubic-bezier(.22,.61,.36,1)}
+@keyframes bs-mark-glow{0%,100%{opacity:.9}50%{opacity:1}}
+.bs-content{position:relative;z-index:3;display:flex;align-items:baseline;gap:6px;flex:1 1 auto;min-width:0;color:#0d1721;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.bs-amount{min-width:0;font-size:12px;font-weight:700;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.bs-amount-pulse{animation:bs-pulse .6s ease}
+.bs-warning{min-width:0;font-size:11px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;font-variant-numeric:tabular-nums;margin-left:auto}
+.bs-gear{position:relative;z-index:4;flex:none;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:999px;background:rgba(20,33,43,.06);color:rgba(20,33,43,.7);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(20,33,43,.06);transition:background .15s ease}
+.bs-gear:hover{background:rgba(20,33,43,.12);color:#14212b}
+.bs-gear:focus-visible{outline:2px solid rgba(20,33,43,.55);outline-offset:1px}
+.bs-pill-neutral .bs-gear{background:var(--dsw-alias-button-floating-fill,rgba(0,0,0,.06));color:var(--dsw-alias-label-secondary);box-shadow:none}
+.bs-pill-neutral .bs-gear:hover{color:var(--dsw-alias-label-primary)}
+.bs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;padding:0;margin:-1px}
+@keyframes bs-wave-a{from{transform:translate3d(0,0,0)}to{transform:translate3d(-64px,0,0)}}
+@keyframes bs-wave-b{from{transform:translate3d(0,0,0)}to{transform:translate3d(44px,0,0)}}
+@keyframes bs-bubble{0%{transform:translateY(0) scale(.7);opacity:0}25%{opacity:.6}70%{opacity:.3}100%{transform:translateY(-14px) scale(1);opacity:0}}
+@keyframes bs-pulse{0%{transform:scale(1)}35%{transform:scale(1.08);color:#0d1822}100%{transform:scale(1)}}
+@keyframes bs-fall{0%{transform:translate3d(0,-16px,0) rotate(0deg) rotateY(0deg)}22%{transform:translate3d(7px,2px,0) rotate(75deg) rotateY(65deg)}48%{transform:translate3d(-5px,13px,0) rotate(165deg) rotateY(20deg)}74%{transform:translate3d(8px,25px,0) rotate(255deg) rotateY(70deg)}100%{transform:translate3d(0,44px,0) rotate(360deg) rotateY(120deg)}}
+@keyframes bs-meteor-fall{0%{transform:translate3d(-40px,-20px,0) rotate(32deg);opacity:0}6%{opacity:1}44%{opacity:.95}58%{opacity:0}100%{transform:translate3d(240px,132px,0) rotate(32deg);opacity:0}}
+@keyframes bs-ripple{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}3%{opacity:.95}32%{transform:translate(-50%,-50%) scale(2);opacity:.12}38%{opacity:0}100%{transform:translate(-50%,-50%) scale(2);opacity:0}}
+@keyframes bs-splash{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}2%{opacity:1}13%{transform:translate(-50%,-50%) scale(1.7);opacity:0}100%{opacity:0}}
+@keyframes bs-rain-drop{0%{transform:translateY(-4px);opacity:0}2%{opacity:.95}11%{transform:translateY(16px);opacity:.2}16%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash{animation:none}.bs-liquid,.bs-empty,.bs-meniscus,.bs-warnmark{transition:none}}
+.bs-pop{position:fixed;z-index:1000;width:252px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--dsw-alias-border-l1,transparent);border-radius:var(--dsw-radius-xl,12px);background:var(--dsw-specific-input-major,#fff);box-shadow:var(--dsw-shadow-lv2,0 4px 16px rgba(0,0,0,.18));font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary,#222)}
+.bs-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bs-pop-title{font-size:13px;font-weight:600}
+.bs-pop-close{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:var(--dsw-alias-label-secondary,#666);cursor:pointer}
+.bs-pop-close:hover{background:var(--dsw-alias-button-floating-fill,var(--dsw-alias-card-fill-hover,rgba(0,0,0,.06)));color:var(--dsw-alias-label-primary,#222)}
+.bs-pop-close:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#247bbf));outline-offset:2px}
+.bs-row{display:flex;flex-direction:column;gap:4px}
+.bs-row-label{font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary,#666)}
+.bs-input{box-sizing:border-box;height:28px;padding:3px 8px;border:.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l1,#ccc));border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-card-tile-fill,transparent);color:var(--dsw-alias-label-primary,#222);font:inherit}
+.bs-input:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#247bbf));outline-offset:1px}
+.bs-select{box-sizing:border-box;height:28px;padding:2px 6px;border:.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l1,#ccc));border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-card-tile-fill,transparent);color:var(--dsw-alias-label-primary,#222);font:inherit;cursor:pointer}
+.bs-select:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#247bbf));outline-offset:1px}
+.bs-bg{display:flex;align-items:center;gap:8px}
+.bs-thumb{flex:none;width:44px;height:28px;border-radius:var(--dsw-radius-sm,6px);border:.5px solid var(--dsw-alias-border-l1,transparent);background-color:var(--dsw-alias-card-tile-fill,transparent);background-size:cover;background-position:center}
+.bs-bg-actions{display:flex;flex-wrap:wrap;gap:6px}
+.bs-btn{height:26px;padding:2px 10px;border:.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l1,#ccc));border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-button-floating-fill,transparent);color:var(--dsw-alias-label-primary,#222);font-size:12px;line-height:18px;cursor:pointer}
+.bs-btn:hover{background:var(--dsw-alias-card-fill-hover,rgba(0,0,0,.06))}
+.bs-btn:disabled{opacity:.55;cursor:default}
+.bs-btn-danger{color:var(--dsw-alias-state-error-primary,#d33)}
+.bs-note{font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary,#888)}
+.bs-error{font-size:11px;line-height:15px;color:var(--dsw-alias-state-error-primary,#d33)}
+`
+
+    function clamp(value, lo, hi) {
+      return Math.min(Math.max(value, lo), hi)
+    }
+
+    /**
+     * Format a decimal balance string the way the account settings page does:
+     * two decimals rounded down, grouped digits, `<symbol>0.01` for sub-cent
+     * amounts. Fraction digits are truncated from the string, so no
+     * floating-point rounding can move the displayed cent.
+     */
+    function formatMoney(amount, symbol) {
+      const text = String(amount ?? '').trim()
+      if (!text || !/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return `${symbol}--`
+      let body = text
+      let negative = false
+      if (body.startsWith('-')) { negative = true; body = body.slice(1) }
+      if (/[eE]/.test(body)) {
+        const value = Number(text)
+        if (!Number.isFinite(value)) return `${symbol}--`
+        if (value === 0) return `${symbol}0.00`
+        if (!negative && value < 0.01) return `<${symbol}0.01`
+        body = Math.abs(value).toFixed(2)
+        negative = value < 0
+      }
+      const dot = body.indexOf('.')
+      let intPart = dot >= 0 ? body.slice(0, dot) : body
+      let fracRaw = dot >= 0 ? body.slice(dot + 1) : ''
+      intPart = (intPart || '0').replace(/^0+(?=\d)/, '')
+      fracRaw = fracRaw.replace(/\D+$/, '')
+      const fracPart = (fracRaw + '00').slice(0, 2)
+      const raw = Number(`${intPart}.${fracRaw || '0'}`)
+      if (!negative) {
+        if (raw === 0) return `${symbol}0.00`
+        if (raw < 0.01) return `<${symbol}0.01`
+      }
+      const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+      return negative ? `-${symbol}${grouped}.${fracPart}` : `${symbol}${grouped}.${fracPart}`
+    }
+
+    function toAmount(amount) {
+      const value = Number(amount)
+      return Number.isFinite(value) ? value : 0
+    }
+
+    function validColor(value) {
+      if (typeof value !== 'string' || !value) return false
+      try {
+        return typeof CSS !== 'undefined' && CSS.supports('color', value)
+      } catch {
+        return /^#[0-9a-f]{3,8}$/i.test(value) || /^(rgb|hsl|oklch|color)\(/.test(value)
+      }
+    }
+
+    function SlidersIcon() {
+      return h('svg', {
+        width: 13, height: 13, viewBox: '0 0 14 14', fill: 'none',
+        'aria-hidden': true, style: { display: 'block' },
+      },
+      h('path', {
+        d: 'M2 4.2h10M2 9.8h10M5.6 2.5v3.4M8.4 8.1v3.4',
+        stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round',
+      }),
+      h('circle', { cx: 5.6, cy: 4.2, r: 1.7, fill: 'currentColor' }),
+      h('circle', { cx: 8.4, cy: 9.8, r: 1.7, fill: 'currentColor' }))
+    }
+
+    function CloseIcon() {
+      return h('svg', {
+        width: 12, height: 12, viewBox: '0 0 12 12', fill: 'none',
+        'aria-hidden': true, style: { display: 'block' },
+      },
+      h('path', {
+        d: 'M2.5 2.5l7 7M9.5 2.5l-7 7',
+        stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round',
+      }))
+    }
+
+    /** Number input that keeps a local draft while editing and commits on blur/Enter. */
+    function NumberField({ label, value, onCommit }) {
+      const [draft, setDraft] = useState(value == null ? '' : String(value))
+      const [editing, setEditing] = useState(false)
+      useEffect(() => {
+        if (!editing) setDraft(value == null ? '' : String(value))
+      }, [value, editing])
+      const commit = () => {
+        setEditing(false)
+        const text = draft.trim()
+        if (text === '') {
+          setDraft(value == null ? '' : String(value))
+          return
+        }
+        const n = Number(text)
+        if (!Number.isFinite(n)) {
+          setDraft(value == null ? '' : String(value))
+          return
+        }
+        onCommit(n)
+      }
+      return h('label', { className: 'bs-row' },
+        h('span', { className: 'bs-row-label' }, label),
+        h('input', {
+          className: 'bs-input', type: 'number', step: 'any', inputMode: 'decimal', min: 0,
+          value: draft,
+          onFocus: () => setEditing(true),
+          onChange: (event) => { setEditing(true); setDraft(event.target.value) },
+          onBlur: commit,
+          onKeyDown: (event) => {
+            if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); commit() }
+          },
+        }))
+    }
+
+    /** Fixed popover with the small settings; portaled to document.body. */
+    function SettingsPanel({ form, config, t, anchorRect, anchorEl, onClose }) {
+      const panelRef = useRef(null)
+      const fileRef = useRef(null)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const [draftEffect, setDraftEffect] = useState(EFFECTS.includes(config.effect) ? config.effect : 'wave')
+      const [pos, setPos] = useState(() => {
+        const rect = anchorRect()
+        return { left: clamp(rect.right - 252, 8, Math.max(8, window.innerWidth - 260)), top: clamp(rect.bottom + 8, 8, Math.max(8, window.innerHeight - 340)) }
+      })
+
+      // Keep the popover anchored to the gear and inside the viewport.
+      useLayoutEffect(() => {
+        const update = () => {
+          const rect = anchorRect()
+          const panel = panelRef.current
+          const width = panel ? panel.offsetWidth : 252
+          const height = panel ? panel.offsetHeight : 320
+          let left = clamp(rect.right - width, 8, Math.max(8, window.innerWidth - width - 8))
+          let top = rect.top - height - 8
+          if (top < 8) top = rect.bottom + 8
+          if (top + height > window.innerHeight - 8) top = Math.max(8, window.innerHeight - height - 8)
+          setPos({ left, top })
+        }
+        update()
+        window.addEventListener('resize', update)
+        window.addEventListener('scroll', update, true)
+        let observer
+        if (typeof ResizeObserver !== 'undefined' && panelRef.current) {
+          observer = new ResizeObserver(update)
+          observer.observe(panelRef.current)
+        }
+        return () => {
+          window.removeEventListener('resize', update)
+          window.removeEventListener('scroll', update, true)
+          if (observer) observer.disconnect()
+        }
+      }, [])
+
+      // Focus the first input on open; restore focus to the gear on close.
+      useLayoutEffect(() => {
+        panelRef.current?.querySelector('input[type="number"]')?.focus()
+        return () => {
+          if (typeof anchorEl?.focus === 'function' && document.activeElement !== anchorEl) anchorEl.focus()
+        }
+      }, [])
+
+      // Escape / outside click close the panel; a pending number edit is
+      // flushed first so the typed value is committed instead of lost.
+      useEffect(() => {
+        const flushInput = () => {
+          const active = document.activeElement
+          if (active instanceof HTMLInputElement && panelRef.current?.contains(active)) active.blur()
+        }
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') { flushInput(); onClose() }
+        }
+        const onPointerDown = (event) => {
+          const target = event.target
+          if (panelRef.current && panelRef.current.contains(target)) return
+          if (anchorEl && anchorEl.contains(target)) return
+          flushInput()
+          onClose()
+        }
+        document.addEventListener('keydown', onKeyDown)
+        document.addEventListener('pointerdown', onPointerDown)
+        return () => {
+          document.removeEventListener('keydown', onKeyDown)
+          document.removeEventListener('pointerdown', onPointerDown)
+        }
+      }, [onClose, anchorEl])
+
+      const reportSaveFailure = () => setError(t('settings.saveFailed'))
+
+      const saveWarningLine = (value) => {
+        setError('')
+        if (!Number.isFinite(value) || value <= 0) {
+          setError(t('settings.warningInvalid'))
+          return
+        }
+        form.set('warningLine', value)
+          .then((ok) => { if (!ok) reportSaveFailure() })
+          .catch(reportSaveFailure)
+      }
+
+      const saveFullAmount = (value) => {
+        setError('')
+        if (!Number.isFinite(value) || value <= 0) {
+          setError(t('settings.amountInvalid'))
+          return
+        }
+        form.set('balance', value)
+          .then((ok) => { if (!ok) reportSaveFailure() })
+          .catch(reportSaveFailure)
+      }
+
+      const saveEffect = (value) => {
+        if (!EFFECTS.includes(value)) return
+        setError('')
+        form.set('effect', value)
+          .then((ok) => { if (!ok) reportSaveFailure() })
+          .catch(reportSaveFailure)
+      }
+
+      const encode = (image, maxDim, quality) => {
+        const scale = Math.min(1, maxDim / Math.max(image.width, image.height))
+        const width = Math.max(1, Math.round(image.width * scale))
+        const height = Math.max(1, Math.round(image.height * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const context = canvas.getContext('2d')
+        // JPEG has no alpha channel: fill an opaque backdrop first so
+        // transparent PNGs do not become black.
+        context.fillStyle = '#ffffff'
+        context.fillRect(0, 0, width, height)
+        context.drawImage(image, 0, 0, width, height)
+        return canvas.toDataURL('image/jpeg', quality)
+      }
+
+      const applyBackground = async (dataUrl) => {
+        try {
+          const ok = await form.set('backgroundImage', dataUrl)
+          if (!ok) reportSaveFailure()
+        } catch {
+          reportSaveFailure()
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const pickImage = (file) => {
+        if (!file) return
+        const looksImage = file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(file.name)
+        if (!looksImage) {
+          setError(t('settings.badType'))
+          return
+        }
+        if (file.size > MAX_SOURCE_BYTES) {
+          setError(t('settings.tooLarge'))
+          return
+        }
+        setError('')
+        setBusy(true)
+        const reader = new FileReader()
+        reader.onerror = () => { setBusy(false); setError(t('settings.readFailed')) }
+        reader.onload = () => {
+          const image = new Image()
+          image.onerror = () => { setBusy(false); setError(t('settings.readFailed')) }
+          image.onload = () => {
+            try {
+              let url = encode(image, 1280, 0.82)
+              if (url.length > MAX_IMAGE_BYTES) url = encode(image, 800, 0.72)
+              if (url.length > MAX_IMAGE_BYTES) url = encode(image, 480, 0.62)
+              if (url.length > MAX_IMAGE_BYTES) {
+                setBusy(false)
+                setError(t('settings.tooLarge'))
+                return
+              }
+              void applyBackground(url)
+            } catch {
+              setBusy(false)
+              setError(t('settings.readFailed'))
+            }
+          }
+          image.src = reader.result
+        }
+        reader.readAsDataURL(file)
+      }
+
+      const removeBackground = async () => {
+        if (busy) return
+        setError('')
+        setBusy(true)
+        try {
+          const ok = await form.set('backgroundImage', '')
+          if (!ok) reportSaveFailure()
+        } catch {
+          reportSaveFailure()
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      return ReactDOM.createPortal(
+        h('div', {
+          ref: panelRef, className: 'bs-pop', role: 'dialog',
+          'aria-label': t('settings.title'), style: pos,
+        },
+        h('div', { className: 'bs-pop-head' },
+          h('span', { className: 'bs-pop-title' }, t('settings.title')),
+          h('button', {
+            type: 'button', className: 'bs-pop-close',
+            'aria-label': t('settings.close'), title: t('settings.close'),
+            onClick: onClose,
+          }, h(CloseIcon))),
+        h(NumberField, {
+          label: t('settings.warning'), value: config.warningLine,
+          onCommit: saveWarningLine,
+        }),
+        h(NumberField, {
+          label: t('settings.fullAmount'), value: Number(config.balance) > 0 ? Number(config.balance) : 50,
+          onCommit: saveFullAmount,
+        }),
+        h('label', { className: 'bs-row' },
+          h('span', { className: 'bs-row-label' }, t('settings.effect')),
+          h('select', {
+            className: 'bs-select',
+            value: draftEffect,
+            onChange: (event) => { setDraftEffect(event.target.value); saveEffect(event.target.value) },
+          }, EFFECTS.map(id => h('option', { key: id, value: id }, t(`effect.${id}`))))),
+        h('div', { className: 'bs-row' },
+          h('span', { className: 'bs-row-label' }, t('settings.background')),
+          h('div', { className: 'bs-bg' },
+            h('div', {
+              className: 'bs-thumb',
+              style: config.backgroundImage
+                ? { backgroundImage: `url("${config.backgroundImage}")` }
+                : undefined,
+            }),
+            h('div', { className: 'bs-bg-actions' },
+              h('button', {
+                type: 'button', className: 'bs-btn', disabled: busy,
+                onClick: () => fileRef.current && fileRef.current.click(),
+              }, busy ? t('settings.saving') : t('settings.choose')),
+              h('button', {
+                type: 'button', className: 'bs-btn bs-btn-danger', disabled: busy || !config.backgroundImage,
+                onClick: () => { void removeBackground() },
+              }, t('settings.remove')))),
+          h('span', { className: 'bs-note' }, t('settings.backgroundHint'))),
+        error ? h('span', { className: 'bs-error', role: 'alert' }, error) : null,
+        h('input', {
+          ref: fileRef, type: 'file', accept: 'image/*',
+          style: { display: 'none' },
+          onChange: (event) => {
+            pickImage(event.target.files && event.target.files[0])
+            event.target.value = ''
+          },
+        })),
+        document.body)
+    }
+
+    /** The water-wave balance capsule plus its settings gear. */
+    function BalanceBar({ wide, t, form, account, theme }) {
+      const formSubscribe = useMemo(() => (listener) => form.subscribe(listener), [form])
+      const formSnapshotOf = useMemo(() => () => form.getSnapshot(), [form])
+      const formSnapshot = useSyncExternalStore(formSubscribe, formSnapshotOf)
+      const accountSubscribe = useMemo(() => (listener) => account.subscribe(listener), [account])
+      const accountSnapshotOf = useMemo(() => () => account.getSnapshot(), [account])
+      const accountSnapshot = useSyncExternalStore(accountSubscribe, accountSnapshotOf)
+      const themeSubscribe = useMemo(() => (listener) => theme.subscribe(listener), [theme])
+      const themeSnapshotOf = useMemo(() => () => theme.getSnapshot(), [theme])
+      const themeSnapshot = useSyncExternalStore(themeSubscribe, themeSnapshotOf)
+      const [open, setOpen] = useState(false)
+      const gearRef = useRef(null)
+      // A collapsed rail removes the pill; never let the panel reappear alone.
+      useEffect(() => {
+        if (!wide) setOpen(false)
+      }, [wide])
+      // Pulse the amount whenever a poll reports a lower balance (consumption).
+      const lastBalance = useRef(undefined)
+      const [pulseKey, setPulseKey] = useState(0)
+      useEffect(() => {
+        const wallet = accountSnapshot.wallet
+        const current = wallet ? wallet.balance : undefined
+        const previous = lastBalance.current
+        lastBalance.current = current
+        if (previous !== undefined && current !== undefined && Number(current) < Number(previous)) {
+          setPulseKey(key => key + 1)
+        }
+      }, [accountSnapshot.wallet])
+
+      if (!wide) return null
+
+      const value = formSnapshot.value
+      const ready = formSnapshot.status === 'ready' && value !== null && typeof value === 'object'
+      const config = { ...FALLBACK, ...(ready ? value : {}) }
+      const wallet = accountSnapshot.wallet
+      const balanceText = wallet ? wallet.balance : undefined
+      const currency = wallet?.currency === 'USD' ? '$' : '¥'
+      const balance = toAmount(balanceText)
+      const warning = Number(config.warningLine)
+      const warningLine = Number.isFinite(warning) && warning > 0 ? warning : FALLBACK.warningLine
+      const low = balance < warningLine
+      const fullAmount = Number(config.balance) > 0 ? Number(config.balance) : 50
+      const ratio = clamp(balance / fullAmount, 0, 1)
+      const warnRatio = clamp(warningLine / fullAmount, 0, 1)
+      const fillLow = validColor(config.fillLow) ? config.fillLow : FALLBACK.fillLow
+      const fillHigh = validColor(config.fillHigh) ? config.fillHigh : FALLBACK.fillHigh
+      const fill = low ? fillLow : fillHigh
+      const background = typeof config.backgroundImage === 'string' ? config.backgroundImage : ''
+      const hasBalance = typeof balanceText === 'string' && balanceText.length > 0
+      const balanceLabel = `${t('widget.balance')} ${formatMoney(hasBalance ? balanceText : '', currency)}`
+      const warningLabel = `${t('widget.warning')} ${formatMoney(warningLine, currency)}`
+
+      const dark = themeSnapshot.dark
+      const pillStyle = background
+        ? { backgroundImage: `url("${background}")` }
+        : hasBalance
+          ? {
+            background: dark
+              ? `linear-gradient(135deg, color-mix(in srgb, ${fill} 84%, #ffffff) 0%, color-mix(in srgb, ${fill} 96%, #1b1d20) 46%, color-mix(in srgb, ${fill} 84%, #121417) 100%)`
+              : `linear-gradient(135deg, color-mix(in srgb, ${fill} 74%, #ffffff) 0%, ${fill} 48%, color-mix(in srgb, ${fill} 86%, #22303c) 100%)`,
+            boxShadow: dark
+              ? '0 2px 14px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.35)'
+              : '0 2px 10px rgba(20,33,43,.16), 0 0 0 1px rgba(20,33,43,.12), inset 0 1px 0 rgba(255,255,255,.45)',
+            '--bs-mark': `color-mix(in srgb, ${fill} 50%, #202a34)`,
+          }
+          : { background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 9%, var(--dsw-specific-input-major, #ffffff))' }
+      const emptyStyle = {
+        background: dark
+          ? 'linear-gradient(180deg, rgba(255,255,255,.76) 0%, rgba(255,255,255,.54) 100%)'
+          : 'linear-gradient(180deg, #fafcfe 0%, #e8edf3 100%)',
+      }
+      const contentStyle = hasBalance ? undefined : { color: 'var(--dsw-alias-label-primary)' }
+      const effect = EFFECTS.includes(config.effect) ? config.effect : 'wave'
+      const showBubbles = hasBalance && ratio > 0.12
+      const liquidPercent = (ratio * 100).toFixed(2)
+      const emptyPercent = ((1 - ratio) * 100).toFixed(2)
+      const showLevel = hasBalance && ratio < 0.995
+
+      return h('div', { className: 'bs-slot' },
+        h('style', null, CSS),
+        h('div', {
+          className: `bs-pill${background ? ' bs-pill-image' : ''}${hasBalance ? '' : ' bs-pill-neutral'}`,
+          style: pillStyle,
+        },
+        hasBalance && h('span', { className: 'bs-liquid', style: { width: `${liquidPercent}%` } },
+          effect === 'wave' && h('span', { className: 'bs-wave', 'aria-hidden': true }),
+          effect === 'rain' && h('span', { className: 'bs-fx', 'aria-hidden': true },
+            RAIN_RIPPLES.map((drop, index) => h('span', {
+              key: `drop-${index}`, className: 'bs-rain',
+              style: { left: drop.left, animationDelay: `${drop.phase.toFixed(2)}s`, animationDuration: `${RAIN_RHYTHM}s` },
+            })),
+            RAIN_RIPPLES.map((ripple, pointIndex) => h('span', { key: `point-${pointIndex}` },
+              Array.from({ length: RAIN_RING_COUNT }, (_, ring) => {
+                const delay = ripple.phase + ring * RAIN_RING_GAP
+                return h('span', {
+                  key: `ring-${ring}`,
+                  className: 'bs-ripple',
+                  style: {
+                    left: ripple.left,
+                    top: ripple.top,
+                    animationDelay: `${delay.toFixed(2)}s`,
+                    animationDuration: `${RAIN_RHYTHM}s`,
+                  },
+                })
+              }),
+              h('span', {
+                key: 'splash',
+                className: 'bs-splash',
+                style: {
+                  left: ripple.left,
+                  top: ripple.top,
+                  animationDelay: `${ripple.phase.toFixed(2)}s`,
+                  animationDuration: `${RAIN_RHYTHM}s`,
+                },
+              })))),
+          effect === 'wave' && showBubbles && h('span', { className: 'bs-bubble', style: { left: '22%', animationDelay: '0s' } }),
+          effect === 'wave' && showBubbles && h('span', { className: 'bs-bubble', style: { left: '51%', animationDelay: '1.1s', width: '4px', height: '4px' } }),
+          effect === 'wave' && showBubbles && h('span', { className: 'bs-bubble', style: { left: '75%', animationDelay: '2.2s' } })),
+        showLevel && h('span', { className: 'bs-empty', 'aria-hidden': true, style: { ...emptyStyle, width: `${emptyPercent}%` } }),
+        showLevel && h('span', { className: 'bs-meniscus', 'aria-hidden': true, style: { left: `${liquidPercent}%` } }),
+        hasBalance && effect === 'maple' && h('span', { className: 'bs-fx', 'aria-hidden': true },
+          MAPLE_LEAVES.map((leaf, index) => h('span', {
+            key: index, className: 'bs-maple',
+            style: { left: leaf.left, color: leaf.color, width: leaf.size, height: leaf.size, animationDelay: leaf.delay, animationDuration: leaf.duration },
+          }, h('svg', { viewBox: '0 0 512 512', 'aria-hidden': true },
+            h('path', { d: MAPLE_PATH, fill: 'currentColor' }))))),
+        hasBalance && effect === 'sakura' && h('span', { className: 'bs-fx', 'aria-hidden': true },
+          SAKURA_PETALS.map((petal, index) => h('span', {
+            key: index, className: 'bs-sakura',
+            style: { left: petal.left, width: petal.size, height: petal.size, animationDelay: petal.delay, animationDuration: petal.duration },
+          }, h('svg', { viewBox: SAKURA_VIEWBOX, 'aria-hidden': true },
+            h('path', { d: SAKURA_PETALS_PATH, fill: '#f7aec4' }),
+            h('path', { d: SAKURA_CENTER_PATH, fill: '#fbd3de' }))))),
+        hasBalance && effect === 'meteor' && h('span', { className: 'bs-fx', 'aria-hidden': true },
+          METEORS.map((meteor, index) => h('span', {
+            key: index, className: 'bs-meteor',
+            style: { top: meteor.top, animationDelay: meteor.delay, animationDuration: meteor.duration },
+          }))),
+        hasBalance && h('span', { className: 'bs-gloss', 'aria-hidden': true }),
+        hasBalance && h('span', { className: 'bs-rim', 'aria-hidden': true }),
+        hasBalance && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
+          className: 'bs-warnmark', 'aria-hidden': true,
+          title: warningLabel,
+          style: { left: `calc(${(warnRatio * 100).toFixed(2)}% - 1.25px)` },
+        }),
+        h('span', { className: 'bs-content', style: contentStyle },
+          h('span', {
+            key: pulseKey,
+            className: `bs-amount${pulseKey > 0 ? ' bs-amount-pulse' : ''}`,
+            title: balanceLabel,
+          }, balanceLabel),
+          h('span', { className: 'bs-warning', title: warningLabel }, warningLabel)),
+        h('span', { className: 'bs-sr' }, hasBalance ? (low ? t('a11y.low') : t('a11y.high')) : t('a11y.unavailable')),
+        h('button', {
+          ref: gearRef, type: 'button', className: 'bs-gear',
+          'aria-label': t('settings.title'), title: t('settings.title'),
+          'aria-haspopup': 'dialog', 'aria-expanded': open,
+          onClick: () => setOpen(previous => !previous),
+        }, h(SlidersIcon))),
+        open && gearRef.current
+          ? h(SettingsPanel, {
+            form, config, t,
+            anchorRect: () => gearRef.current.getBoundingClientRect(),
+            anchorEl: gearRef.current,
+            onClose: () => setOpen(false),
+          })
+          : null)
+    }
+
+    return {
+      inject: ['slots', 'locale', 'configForms', 'remote', 'remote.account', 'accountUi', 'remoteAccess', 'theme'],
+      apply(ctx) {
+        ctx.effect(() => ctx.locale.register(NS, {
+          zh: {
+            'widget.balance': '余额',
+            'widget.warning': '预警线',
+            'a11y.low': '余额低于预警线',
+            'a11y.high': '余额高于预警线',
+            'a11y.unavailable': '余额暂不可用',
+            'settings.title': '余额状态设置',
+            'settings.close': '关闭',
+            'settings.warning': '预警线',
+            'settings.warningInvalid': '预警线必须大于 0。',
+            'settings.fullAmount': '满格金额',
+            'settings.amountInvalid': '满格金额必须大于 0。',
+            'settings.effect': '动态效果',
+            'effect.wave': '水波',
+            'effect.maple': '枫叶飘落',
+            'effect.rain': '雨滴波纹',
+            'effect.sakura': '樱花飘落',
+            'effect.meteor': '流星',
+            'settings.background': '背景图片',
+            'settings.choose': '选择图片…',
+            'settings.remove': '移除背景',
+            'settings.backgroundHint': '图片会保存在本地配置中，作为状态条背景。',
+            'settings.badType': '请选择图片文件。',
+            'settings.readFailed': '无法读取该图片。',
+            'settings.tooLarge': '图片太大，请换一张更小的图片。',
+            'settings.saveFailed': '保存失败，请重试。',
+            'settings.saving': '处理中…',
+          },
+          en: {
+            'widget.balance': 'Balance',
+            'widget.warning': 'Warning line',
+            'a11y.low': 'Balance is below the warning line',
+            'a11y.high': 'Balance is above the warning line',
+            'a11y.unavailable': 'Balance is unavailable',
+            'settings.title': 'Balance status settings',
+            'settings.close': 'Close',
+            'settings.warning': 'Warning line',
+            'settings.warningInvalid': 'The warning line must be greater than 0.',
+            'settings.fullAmount': 'Full amount',
+            'settings.amountInvalid': 'The full amount must be greater than 0.',
+            'settings.effect': 'Ambient effect',
+            'effect.wave': 'Waves',
+            'effect.maple': 'Maple leaves',
+            'effect.rain': 'Raindrops',
+            'effect.sakura': 'Cherry blossoms',
+            'effect.meteor': 'Meteors',
+            'settings.background': 'Background image',
+            'settings.choose': 'Choose image…',
+            'settings.remove': 'Remove background',
+            'settings.backgroundHint': 'The image is stored with your local settings and used as the bar background.',
+            'settings.badType': 'Please choose an image file.',
+            'settings.readFailed': 'Could not read this image.',
+            'settings.tooLarge': 'The image is too large. Please choose a smaller one.',
+            'settings.saveFailed': 'Saving failed. Please try again.',
+            'settings.saving': 'Working…',
+          },
+        }), 'balance-status: dictionaries')
+
+        // Shared recharge-balance snapshot: read through the account Remote
+        // (the same 充值余额 the account settings page shows), refreshed on the
+        // account stream's change/refresh events and periodically. A transient
+        // read failure keeps the last known amount instead of blanking it.
+        const listeners = new Set()
+        let snapshot = { status: 'loading', wallet: undefined }
+        let running = false
+        let pending = false
+        const publish = (next) => {
+          snapshot = next
+          for (const listener of listeners) listener()
+        }
+        const signedIn = () => ctx.accountUi.getSnapshot().view?.status === 'credential-stored'
+        const load = async () => {
+          if (running) { pending = true; return }
+          running = true
+          try {
+            const result = await ctx.remote.account.getBalance(
+              ctx.accountUi.clientMetadata(ctx.locale.getSnapshot().active))
+            const balance = result?.ok === true ? result.value : undefined
+            if (balance?.status === 'ready') {
+              const wallets = Array.isArray(balance.value) ? balance.value : []
+              const wallet = wallets.find(candidate => candidate.currency === 'CNY') ?? wallets[0]
+              publish({ status: wallet ? 'ready' : 'failed', wallet })
+            } else {
+              publish({
+                status: 'failed',
+                wallet: snapshot.wallet,
+              })
+            }
+          } catch {
+            publish({ status: 'failed', wallet: snapshot.wallet })
+          } finally {
+            running = false
+            if (pending) {
+              pending = false
+              void load()
+            }
+          }
+        }
+        const account = {
+          getSnapshot: () => snapshot,
+          subscribe: (listener) => {
+            listeners.add(listener)
+            return () => { listeners.delete(listener) }
+          },
+        }
+        // Live theme scheme so the glass can adapt to light and dark sidebars.
+        const themeListeners = new Set()
+        let themeSnapshot = { dark: ctx.theme.getTheme().active.colorScheme === 'dark' }
+        const theme = {
+          getSnapshot: () => themeSnapshot,
+          subscribe: (listener) => {
+            themeListeners.add(listener)
+            return () => { themeListeners.delete(listener) }
+          },
+        }
+        ctx.effect(() => {
+          const onChange = () => {
+            const next = { dark: ctx.theme.getTheme().active.colorScheme === 'dark' }
+            if (next.dark === themeSnapshot.dark) return
+            themeSnapshot = next
+            for (const listener of themeListeners) listener()
+          }
+          return ctx.on('theme/change', onChange)
+        }, 'balance-status: theme scheme')
+        // Poll a successful read once a minute; an unavailable or failed read
+        // retries quickly (2.5s, growing to 15s) so the pill does not sit on
+        // "--" while the account connection or credentials are still settling.
+        // A signed-out account backs off to the slow poll.
+        ctx.effect(() => {
+          let disposed = false
+          let timer
+          let attempt = 0
+          const run = () => {
+            if (disposed) return
+            void load().then(() => {
+              if (disposed) return
+              let delay = REFRESH_MS
+              if (snapshot.status !== 'ready') {
+                attempt = Math.min(attempt + 1, 6)
+                delay = signedIn() ? Math.min(RETRY_MS * attempt, RETRY_MAX_MS) : REFRESH_MS
+              } else {
+                attempt = 0
+              }
+              timer = window.setTimeout(run, delay)
+            })
+          }
+          run()
+          const offChange = ctx.on('account-ui/change', () => { void load() })
+          const offRefresh = ctx.on('account-ui/refresh', () => { void load() })
+          const onFocus = () => { void load() }
+          window.addEventListener('focus', onFocus)
+          return () => {
+            disposed = true
+            window.clearTimeout(timer)
+            window.removeEventListener('focus', onFocus)
+            offChange()
+            offRefresh()
+          }
+        }, 'balance-status: account balance')
+
+        ctx.remoteAccess.whenAccess('account/watch', () => ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
+          name: 'sidebar.footer.action',
+          id: 'balance-status',
+          order: 10,
+          locale: NS,
+          inject: () => ({ form: ctx.configForms.get('balance-status'), account, theme }),
+        }, BalanceBar)))
+      },
+    }
+  },
+})
