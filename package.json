@@ -1,6 +1,6 @@
 {
   "name": "@local/balance-status",
-  "version": "2.16.2",
+  "version": "2.17.0",
   "description": "Liquid-glass balance status bar for DeepSeek Harness: live account recharge balance with wave/maple/rain/sakura/meteor effects, warning line and custom background.",
   "private": true,
   "type": "module",

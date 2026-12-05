@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.16.2
+// v2.17.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -43,7 +43,7 @@ window.__ModuleLoader__.load({
     const RETRY_MS = 2500
     const RETRY_MAX_MS = 15000
 
-    const EFFECTS = ['wave', 'maple', 'rain', 'sakura', 'meteor']
+    const EFFECTS = ['wave', 'maple', 'rain', 'sakura', 'meteor', 'snow']
     // Eleven-point maple leaf matching the Canadian flag design. Path from
     // Font Awesome Free 5.15.4 (brand icon "canadian-maple-leaf", CC BY 4.0),
     // viewBox 0 0 512 512.
@@ -84,6 +84,21 @@ window.__ModuleLoader__.load({
       { top: '30%', delay: '1.8s', duration: '5.4s' },
       { top: '56%', delay: '3.4s', duration: '4.9s' },
     ]
+    // Six-arm snowflake crystal (symmetric generated lines, 24x24 viewBox).
+    const SNOW_PATH = 'M12 22L12 2 M3.3 17L20.7 7 M3.3 7L20.7 17 M18.2 12L19.7 10.1 M18.2 12L19.7 13.9 M20.6 12L21.8 10.4 M20.6 12L21.8 13.6 M15.1 17.4L17.5 17.7 M15.1 17.4L14.2 19.6 M16.3 19.4L18.3 19.7 M16.3 19.4L15.6 21.3 M8.9 17.4L9.8 19.6 M8.9 17.4L6.5 17.7 M7.7 19.4L8.4 21.3 M7.7 19.4L5.7 19.7 M5.8 12L4.3 13.9 M5.8 12L4.3 10.1 M3.4 12L2.2 13.6 M3.4 12L2.2 10.4 M8.9 6.6L6.5 6.3 M8.9 6.6L9.8 4.4 M7.7 4.6L5.7 4.3 M7.7 4.6L8.4 2.7 M15.1 6.6L14.2 4.4 M15.1 6.6L17.5 6.3 M16.3 4.6L15.6 2.7 M16.3 4.6L18.3 4.3'
+    const SNOWFLAKES = [
+      { left: '5%', delay: '0s', duration: '7.5s', size: 11, opacity: .95, color: '#e8f5ff' },
+      { left: '20%', delay: '1.6s', duration: '9.2s', size: 8, opacity: .8, color: '#9fc4e0' },
+      { left: '36%', delay: '.8s', duration: '8.1s', size: 13, opacity: 1, color: '#f2faff' },
+      { left: '52%', delay: '2.4s', duration: '7s', size: 9, opacity: .85, color: '#8fbdd8' },
+      { left: '68%', delay: '.4s', duration: '9.8s', size: 12, opacity: .9, color: '#e8f5ff' },
+      { left: '84%', delay: '3.1s', duration: '8.6s', size: 10, opacity: .95, color: '#a9cbe6' },
+    ]
+    const SNOW_DUST = [
+      { left: '12%', delay: '.5s', duration: '6.4s' },
+      { left: '44%', delay: '2.1s', duration: '7.2s' },
+      { left: '76%', delay: '3.6s', duration: '6.8s' },
+    ]
 
     const INK = '#14212b'
 
@@ -106,6 +121,10 @@ window.__ModuleLoader__.load({
 .bs-ripple{position:absolute;width:10px;height:10px;border:1.5px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 4px rgba(255,255,255,.4);transform:translate(-50%,-50%) scale(.2);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-ripple 4s linear infinite}
 .bs-splash{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 0 7px rgba(255,255,255,.85);transform:translate(-50%,-50%);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-splash 4s ease-out infinite}
 .bs-rain{position:absolute;top:-12px;width:1.5px;height:10px;border-radius:1px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.95));opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-rain-drop 1.9s linear infinite}
+.bs-snow{position:absolute;top:-18px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-snow-fall 8s linear infinite}
+.bs-snow svg{display:block;width:100%;height:100%;overflow:visible}
+.bs-snow path{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.bs-snow-dust{position:absolute;top:-8px;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.9);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-snow-dust-fall 6.8s linear infinite}
 .bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.85);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9px);mask-image:linear-gradient(90deg,transparent 0,#000 9px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-meniscus{position:absolute;top:1px;bottom:1px;width:10px;z-index:2;border-radius:999px;pointer-events:none;background:radial-gradient(ellipse 62% 120% at 50% 50%,rgba(255,255,255,.5),rgba(255,255,255,0) 72%);filter:blur(.4px);transform:translateX(-50%);transition:left .65s cubic-bezier(.22,.61,.36,1),opacity .3s ease}
 .bs-gloss{position:absolute;top:0;left:0;right:0;height:48%;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 100%)}
@@ -131,7 +150,9 @@ window.__ModuleLoader__.load({
 @keyframes bs-ripple{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}3%{opacity:.95}32%{transform:translate(-50%,-50%) scale(2);opacity:.12}38%{opacity:0}100%{transform:translate(-50%,-50%) scale(2);opacity:0}}
 @keyframes bs-splash{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}2%{opacity:1}13%{transform:translate(-50%,-50%) scale(1.7);opacity:0}100%{opacity:0}}
 @keyframes bs-rain-drop{0%{transform:translateY(-4px);opacity:0}2%{opacity:.95}11%{transform:translateY(16px);opacity:.2}16%{opacity:0}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash{animation:none}.bs-liquid,.bs-empty,.bs-meniscus,.bs-warnmark{transition:none}}
+@keyframes bs-snow-fall{0%{transform:translate3d(0,-18px,0) rotate(0deg)}25%{transform:translate3d(6px,4px,0) rotate(40deg)}50%{transform:translate3d(-6px,16px,0) rotate(-20deg)}75%{transform:translate3d(7px,28px,0) rotate(35deg)}100%{transform:translate3d(0,48px,0) rotate(0deg)}}
+@keyframes bs-snow-dust-fall{0%{transform:translate3d(0,-6px,0);opacity:0}10%{opacity:.9}80%{opacity:.6}100%{transform:translate3d(-4px,44px,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash,.bs-snow,.bs-snow-dust{animation:none}.bs-liquid,.bs-empty,.bs-meniscus,.bs-warnmark{transition:none}}
 .bs-pop{position:fixed;z-index:1000;width:252px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--dsw-alias-border-l1,transparent);border-radius:var(--dsw-radius-xl,12px);background:var(--dsw-specific-input-major,#fff);box-shadow:var(--dsw-shadow-lv2,0 4px 16px rgba(0,0,0,.18));font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary,#222)}
 .bs-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bs-pop-title{font-size:13px;font-weight:600}
@@ -649,6 +670,19 @@ window.__ModuleLoader__.load({
             key: index, className: 'bs-meteor',
             style: { top: meteor.top, animationDelay: meteor.delay, animationDuration: meteor.duration },
           }))),
+        hasBalance && effect === 'snow' && h('span', { className: 'bs-fx', 'aria-hidden': true },
+          SNOWFLAKES.map((flake, index) => h('span', {
+            key: index, className: 'bs-snow',
+            style: {
+              left: flake.left, color: flake.color, width: flake.size, height: flake.size,
+              opacity: flake.opacity, animationDelay: flake.delay, animationDuration: flake.duration,
+            },
+          }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true },
+            h('path', { d: SNOW_PATH })))),
+          SNOW_DUST.map((dot, index) => h('span', {
+            key: `dust-${index}`, className: 'bs-snow-dust',
+            style: { left: dot.left, animationDelay: dot.delay, animationDuration: dot.duration },
+          }))),
         hasBalance && h('span', { className: 'bs-gloss', 'aria-hidden': true }),
         hasBalance && h('span', { className: 'bs-rim', 'aria-hidden': true }),
         hasBalance && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
@@ -702,6 +736,7 @@ window.__ModuleLoader__.load({
             'effect.rain': '雨滴波纹',
             'effect.sakura': '樱花飘落',
             'effect.meteor': '流星',
+            'effect.snow': '雪花',
             'settings.background': '背景图片',
             'settings.choose': '选择图片…',
             'settings.remove': '移除背景',
@@ -730,6 +765,7 @@ window.__ModuleLoader__.load({
             'effect.rain': 'Raindrops',
             'effect.sakura': 'Cherry blossoms',
             'effect.meteor': 'Meteors',
+            'effect.snow': 'Snowflakes',
             'settings.background': 'Background image',
             'settings.choose': 'Choose image…',
             'settings.remove': 'Remove background',
