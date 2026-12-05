@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.23.0
+// v2.24.1
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -113,6 +113,11 @@ window.__ModuleLoader__.load({
         { d: SAKURA_CENTER_PATH, transform: 'translate(165.2 7.7) scale(0.06)', opacity: .2 },
       ],
     }
+    // Real public-domain / CC0 artwork used by the country themes.
+    const ART_JAPAN_WAVE = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NjAgNjYwIj4KPHBhdGggZD0ibTAgMHY1M2g2NjB2LTUzaC02NjB6IiBmaWxsPSIjZmFmNjdhIi8+CjxwYXRoIGQ9Im0wIDUzdjEyMmMxOC4yMjItMC4zOCAzOC4yMDMtNi4zNiA1My0xNy4xNiAxNi43NzYtMTIuMjQgMjkuNjY2LTI5LjQ1IDUxLTM0LjQxIDEwLjEtMi4zNSAyMC44Ni0xLjMzIDI4LjkxIDUuOSA3LjA4IDYuMzYgOS45NyAxNi44OS0wLjkxIDIwLjY3LTAuMDgtNi44Ni03LjgzLTEzLjYtMTAuNTctMy45OC01Ljg0IDIwLjU2IDIzLjk0IDI4Ljk2IDM4LjU3IDI4Ljk4IDE5Ljc0IDAuMDMgNDAuNjMtNC45NCA1Ny0xNi40NCAxOS4wOS0xMy40MSAzMy4xMi0zMy4wNyA1OC0zNi4yNyA4Ljc0LTEuMTMgMTguNzQgMi4xOSAyNC42NyA4LjggNiA2LjY5IDYuOTkgMTUuNTUtMi42NyAxOC45MS0wLjA3LTYuMzEtNi4zOC0xNC40OC0xMC4yNi00Ljk2LTguMTkgMjAuMTEgMjMuMzMgMjkuODkgMzcuMjYgMjkuOTYgMjAuMTIgMC4xIDQxLjMtNC43MSA1OC0xNi40NCAxOS4xMS0xMy40MiAzMy4xMS0zMy4wOCA1OC0zNi4yNyA4Ljc0LTEuMTIgMTguNzMgMi4xOSAyNC42NyA4LjggNiA2LjY5IDYuOTkgMTUuNTUtMi42NyAxOC45MS0wLjA4LTYuODYtNy44My0xMy42LTEwLjU3LTMuOTgtNS44NCAyMC41NiAyMy45NCAyOC45NiAzOC41NyAyOC45OCAxOS43NCAwLjAzIDQwLjYzLTQuOTQgNTctMTYuNDQgMTkuMDktMTMuNDEgMzMuMTItMzMuMDcgNTgtMzYuMjcgOC43NC0xLjEzIDE4Ljc0IDIuMTkgMjQuNjcgOC44IDYgNi42OSA2Ljk5IDE1LjU1LTIuNjcgMTguOTEtMC4wNy01LjU3LTUuMDItMTQuNC05LjgyLTUuODktMy40NCA2LjEgMC40MSAxNS4yOCA0LjkzIDE5LjcxIDkuOTcgOS43NyAyNC43MyAxMS4xOCAzNy44OSAxMS4xOHYtMTIyaC02NjB6IiBmaWxsPSIjZWRmNDg0Ii8+CjxwYXRoIGQ9Im0wIDE3NXY3NGMxNy4yMzUtMC4zNiAzNi43NzEtNS45MyA1MS0xNS43NyAxOC42MS0xMi44OCAzMS42My0zMS4zIDU1LTM2LjU1IDkuMjItMi4wNyAxOS44IDAuMzkgMjYuODMgNi43OSA3Ljg2IDcuMTYgNy45NSAxNi40NC0xLjgzIDIxLjUzIDEuMjQtNS4yNy0yLjQ5LTE1LjY3LTguMjYtNy44NS0xMy42NiAxOC41MiAyMS43MiAzMS41MyAzNC4yNiAzMS44MyAyMC4xNCAwLjUgNDIuMTgtNC4xIDU5LTE1Ljc1IDE3LjUzLTEyLjE1IDMwLjg3LTMxLjI4IDUzLTM1Ljk0IDkuODQtMi4wOCAxOS44OC0xLjI4IDI3LjkxIDUuMzkgNy40NSA2LjE4IDEwLjMgMTYuNSAwLjA5IDIxLjMyLTAuMDctNS45NC02LjUxLTEzLjktMTAuMjYtNC45NC04LjE5IDE5LjU4IDIyLjM0IDI5Ljg3IDM2LjI2IDI5Ljk0IDE5Ljg3IDAuMSA0MS4zOS00LjI4IDU4LTE1Ljc3IDE4LjctMTIuOTQgMzIuMTYtMzIuMyA1Ni0zNi43NiA4Ljk2LTEuNjggMTkuMDUgMC44MyAyNS44MyA3IDcuODYgNy4xNiA3Ljk1IDE2LjQ0LTEuODMgMjEuNTMgMS4yNC01LjI3LTIuNDktMTUuNjctOC4yNi03Ljg1LTEzLjY2IDE4LjUyIDIxLjcyIDMxLjUzIDM0LjI2IDMxLjgzIDIwLjE0IDAuNSA0Mi4xOC00LjEgNTktMTUuNzUgMTcuNTMtMTIuMTUgMzAuODctMzEuMjggNTMtMzUuOTQgOS44NC0yLjA4IDE5Ljg4LTEuMjggMjcuOTEgNS4zOSA3LjQ1IDYuMTggMTAuMyAxNi41IDAuMDkgMjEuMzItMC4wNi01LjI0LTUuMTEtMTMuODEtOS44Mi01Ljg1LTMuNzIgNi4yOCAwLjEzIDE1LjI1IDQuODYgMTkuNjcgMTAuMzkgOS42NyAyNC41MSAxMS4xOCAzNy45NiAxMS4xOHYtNzRjLTEzLjM1IDAtMjguMDUtMS45OC0zNy44OS0xMi4wOS00LjA3LTQuMTktOC4wMi0xMi4xMS00LjkzLTE3Ljg3IDQuMTQtNy43MyAxMC41Mi0xLjQyIDkuODIgNC45NiA5LjA2LTEuODcgOC40OS0xMi44MiAzLjQ3LTE4LjkxLTYuMTMtNy40Mi0xNy4yNy0xMC0yNi40Ny04LjgtMjQuODkgMy4yNC0zOC44OSAyMi44NS01OCAzNi4yNy0xNi4yNSAxMS40MS0zNy4zNCAxNi42Ny01NyAxNi40NC0xMi44Ni0wLjE2LTQ0LjY0LTEwLjIzLTM3LjI2LTI4Ljk4IDMuMjYtOC4yNyAxMS4wNC0zLjA2IDEwLjI2IDMuOTggOS4wNi0xLjg3IDguNDktMTIuODIgMy40Ny0xOC45MS02LjEzLTcuNDItMTcuMjctMTAtMjYuNDctOC44LTI0LjkgMy4yMy0zOC44NyAyMi44NC01OCAzNi4yNy0xNi4yNSAxMS40MS0zNy4zNCAxNi42Ny01NyAxNi40NC0xMi45MS0wLjE2LTQ0LjU4LTEwLjIxLTM3LjI2LTI4Ljk4IDMuMzQtOC41OCAxMS4wNi0zLjI1IDEwLjI2IDMuOTggOS4wNi0xLjg3IDguNDktMTIuODIgMy40Ny0xOC45MS02LjEzLTcuNDItMTcuMjctMTAtMjYuNDctOC44LTI0Ljg5IDMuMjQtMzguODkgMjIuODUtNTggMzYuMjctMTYuMjUgMTEuNDEtMzcuMzQgMTYuNjctNTcgMTYuNDQtMTIuODYtMC4xNi00NC42NC0xMC4yMy0zNy4yNi0yOC45OCAzLjI2LTguMjcgMTEuMDQtMy4wNiAxMC4yNiAzLjk4IDEwLjI4LTIuMTMgNy44OS0xNC45NCAxLjgyLTIwLjY3LTguMjUtNy43OC0yMC4zOS04LjMzLTMwLjgyLTUuOS0yMS4zMzQgNC45Ni0zNC4yMjQgMjIuMTctNTEgMzQuNDEtMTQuNjM0IDEwLjY4LTM0LjAzMyAxNi4zOS01MiAxNy4xNnoiIGZpbGw9IiM2ZGFkOTciLz4KPHBhdGggZD0ibTEzOSAxMzh2N2gxbC0xLTdtMTY1IDB2N2gxbC0xLTdtMTY1IDB2N2gxbC0xLTdtMTY1IDB2N2gxbC0xLTdtLTUwMiA2djRoMWwtMS00bTE2NSAwdjRoMWwtMS00bTE2NSAwdjRoMWwtMS00bTE2NSAwdjRoMWwtMS00eiIgZmlsbD0iI2E3Y2U4ZSIvPgo8cGF0aCBkPSJtMCAyNDl2NzRjMTcuMzAzLTAuMzYgMzYuNzg5LTUuODkgNTEtMTUuOTEgMTcuNjU1LTEyLjQ1IDMwLjg0NC0zMC41NCA1My0zNS43NSA5LjM0LTIuMiAxOS4xLTEuMzkgMjYuOTYgNC41OSA4Ljk5IDYuODMgMTEuMDIgMTcuMzUgMC4wNCAyMy4wNyAxLjI0LTUuMjctMi40OS0xNS42Ny04LjI2LTcuODUtMTMuNTkgMTguNDMgMjEuNjcgMzEuNyAzNC4yNiAzMS44NSAxOS44NSAwLjIzIDQxLjI5LTMuOSA1OC0xNS4yMiAxOC0xMi4xOCAzMS40Ni0zMS43NCA1NC0zNi40OSA5Ljg0LTIuMDggMTkuODgtMS4yOCAyNy45MSA1LjM5IDcuNDUgNi4xOCAxMC4zIDE2LjUgMC4wOSAyMS4zMi0wLjA4LTYuMzUtNi40LTE0LjYzLTEwLjI2LTQuOTgtOC4xMyAyMC4zNiAyMyAyOS44MSAzNy4yNiAyOS45OCAxOS4xMiAwLjIyIDM5Ljk2LTQuMzYgNTYtMTUuMjIgMTkuNzQtMTMuMzYgMzMuNzMtMzMuNyA1OS0zNy4zNSAxNC44Mi0yLjE0IDQ0LjMzIDE2Ljk1IDIyIDI4LjU3IDEuMjQtNS4yNy0yLjQ5LTE1LjY3LTguMjYtNy44NS0xMy41OSAxOC40MyAyMS42NyAzMS43IDM0LjI2IDMxLjg1IDE5Ljg1IDAuMjMgNDEuMjktMy45IDU4LTE1LjIyIDE4LTEyLjE4IDMxLjQ2LTMxLjc0IDU0LTM2LjQ5IDkuODQtMi4wOCAxOS44OC0xLjI4IDI3LjkxIDUuMzkgNy40NSA2LjE4IDEwLjMgMTYuNSAwLjA5IDIxLjMyLTAuMDYtNC45My0zLjgzLTE0LjIxLTkuMjYtNi44NS00LjI2IDUuNzgtMC45MiAxNS4xNSAzLjM5IDE5LjgxIDkuNzEgMTAuNDcgMjUuNDkgMTIuMDQgMzguODcgMTIuMDR2LTc0Yy0xMy4yNCAwLTI2LjcxLTEuOTEtMzYuOTgtMTEuMTgtNC44NC00LjM3LTkuNDUtMTIuMTgtNS44NC0xOC43NiA0LjMtNy44MyA5LjY0LTAuNzIgOS44MiA0Ljk0IDkuNDItMi42OCA4LjI2LTEzLjY0IDIuNTMtMTkuNy02LjcxLTcuMS0xNy4xNS05LjIyLTI2LjUzLTcuODctMjQuODUgMy41Ny0zOC43MSAyMy40My01OCAzNi44LTE2LjA4IDExLjE0LTM3LjY1IDE2LjIzLTU3IDE1Ljc1LTEyLjEyLTAuMjktNDcuNzUtMTIuODMtMzUuMjYtMzAuOTIgNS4zNy03Ljc3IDkuMTkgMS41OSA4LjI2IDYuOTQgMTAuMjYtMy41IDkuOC0xNC43NiAyLjctMjEuNTMtNi45LTYuNTktMTcuNDgtOC41My0yNi43LTcuMTctMjQuMjYgMy41Ny0zOC4yNiAyMy45Ni01NyAzNi45My0xNS44OCAxMC45OC0zNi45MiAxNS44Ni01NiAxNS43Ny0xMy41LTAuMDctNDIuNjYtOS4zOS0zNy41Ny0yOCAyLjU4LTkuNCAxMC4zMy00LjMyIDEwLjU3IDMgOS40Mi0yLjY4IDguMjYtMTMuNjQgMi41My0xOS43LTYuNzEtNy4xLTE3LjE1LTkuMjItMjYuNTMtNy44Ny0yNC44NSAzLjU3LTM4LjcxIDIzLjQzLTU4IDM2LjgtMTYuMDggMTEuMTQtMzcuNjUgMTYuMjMtNTcgMTUuNzUtMTIuMTItMC4yOS00Ny43NS0xMi44My0zNS4yNi0zMC45MiA1LjM3LTcuNzcgOS4xOSAxLjU5IDguMjYgNi45NCAxMC4yNi0zLjUgOS44LTE0Ljc2IDIuNy0yMS41My03LjMtNi45Ni0xOS4wNi04Ljk2LTI4LjctNi43OS0yMy4zNyA1LjI1LTM2LjM5IDIzLjY3LTU1IDM2LjU1LTE0LjA2MSA5LjcyLTMzLjAxMiAxNS4wNC01MCAxNS43N3oiIGZpbGw9IiMyNTY5NmQiLz4KPHBhdGggZD0ibTAgMzIzdjMzN2g2NjB2LTMzN2MtMTMuMzIgMC0yOC4xMi0yLjA1LTM3Ljk0LTEyLjA0LTQuMzMtNC40LTguMS0xMS44My00Ljg4LTE3Ljk0IDQuMzUtOC4yNyA5LjYzLTAuOTUgOS44MiA0Ljk4IDkuNDItMi42OCA4LjI2LTEzLjY0IDIuNTMtMTkuNy02LjcxLTcuMS0xNy4xNS05LjIyLTI2LjUzLTcuODctMjUuMjYgMy42My0zOS4yNSAyMy45OS01OSAzNy4zNS0xNS45OSAxMC44Mi0zNi45MyAxNS40NC01NiAxNS4yMi0xMi4xNi0wLjE1LTQ3LjY5LTEyLjk0LTM1LjI2LTMwLjk0IDUuMzctNy43NyA5LjE5IDEuNTkgOC4yNiA2Ljk0IDkuNjQtMy4yOSAxMC4wNi0xMy44IDMuNTMtMjAuNy02LjQzLTYuOC0xNi40Ny05LjEzLTI1LjUzLTguMDEtMjUuMjQgMy4xLTM5LjY0IDIzLjE1LTU5IDM2LjgtMTUuNCAxMC44NS0zNi4zMiAxNi4xMy01NSAxNS45MS0xMy42Ny0wLjE3LTQzLjc4LTguNzEtMzguNTctMjggMi42Ny05Ljg1IDEwLjMyLTQuNjMgMTAuNTcgMyA5LjQyLTIuNjggOC4yNi0xMy42NCAyLjUzLTE5LjctNi43MS03LjEtMTcuMTUtOS4yMi0yNi41My03Ljg3LTI1LjI2IDMuNjMtMzkuMjUgMjMuOTktNTkgMzcuMzUtMTUuOTkgMTAuODItMzYuOTMgMTUuNDQtNTYgMTUuMjItMTIuMTYtMC4xNS00Ny42OS0xMi45NC0zNS4yNi0zMC45NCA1LjM3LTcuNzcgOS4xOSAxLjU5IDguMjYgNi45NCAxMC45LTMuNzIgOS40Ny0xNS43MiAxLjgzLTIyLjMyLTguMjItNy4wOS0xOS43LTcuNzMtMjkuODMtNS4zNC0yMi4xNTYgNS4yMS0zNS4zNDUgMjMuMy01MyAzNS43NS0xNC4wNDQgOS45LTMyLjk0NyAxNS4xOC01MCAxNS45MXoiIGZpbGw9IiMxMzI5MjkiLz4KPC9zdmc+Cg=='
+    const ART_KOREA_TAEGEUK = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii03MiAtNDggMTQ0IDk2Ij4KPGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiPgo8cGF0aCBkPSJNLTM0Ljk0Ni0zNy43Mi00OC4yNi0xNy43NW00Ljk5MiAzLjMyOCAxMy4zMTMtMTkuOTdtNC45OTIgMy4zMjktMTMuMzEyIDE5Ljk2OW02My4yMzYgNDIuMTU3IDYuMTAxLTkuMTUybTEuMTEtMS42NjQgNi4xMDEtOS4xNTNtNC45OTMgMy4zMjgtNi4xMDIgOS4xNTNtLTEuMTEgMS42NjQtNi4xMDEgOS4xNTJtNC45OTIgMy4zMjkgNi4xMDItOS4xNTNtMS4xMS0xLjY2NCA2LjEtOS4xNTNNLTQ4LjI1OSAxNy43NWwxMy4zMTMgMTkuOTdtNC45OTItMy4zMjktNi4xMDItOS4xNTJtLTEuMTA5LTEuNjY0LTYuMTAyLTkuMTUzbTQuOTkzLTMuMzI4IDEzLjMxMiAxOS45N202My4yMzYtNDIuMTU4LTYuMTAxLTkuMTUzbS0xLjExLTEuNjY0LTYuMTAxLTkuMTUybTQuOTkyLTMuMzI4IDEzLjMxMyAxOS45NjltNC45OTItMy4zMjgtNi4xMDItOS4xNTNtLTEuMTEtMS42NjQtNi4xLTkuMTUzIi8+CjwvZz4KPHBhdGggZmlsbD0iI2NkMmUzYSIgZD0iTTkuOTg1IDYuNjU2QTE4IDE4IDAgMSAxLTE5Ljk3LTEzLjMxM2EyNCAyNCAwIDEgMSAzOS45MzggMjYuNjI2Ii8+CjxwYXRoIGZpbGw9IiMwMDQ3YTAiIGQ9Ik0wIDBhMTIgMTIgMCAxIDEgMTkuOTcgMTMuMzEzIDI0IDI0IDAgMSAxLTM5Ljk0LTI2LjYyNkExMiAxMiAwIDEgMCAwIDAiLz4KPC9zdmc+Cg=='
+    const ART_JAPAN_FLAG = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNjAwIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDkwMHY2MDBIMHoiLz48Y2lyY2xlIGZpbGw9IiNiYzAwMmQiIGN4PSI0NTAiIGN5PSIzMDAiIHI9IjE4MCIvPjwvc3ZnPgo='
+
     // Microsoft Office inspired colour palette; every swatch carries its own
     // human readable colour name (localized) instead of a hex code.
     const COLOR_PALETTE = [
@@ -229,8 +234,9 @@ window.__ModuleLoader__.load({
 .bs-wave::after{background-size:44px 100%;opacity:.35;animation:bs-wave-b 9s linear infinite}
 .bs-bubble{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none;will-change:transform,opacity;animation:bs-bubble 3.2s ease-in-out infinite}
 .bs-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;contain:paint}
-.bs-country{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;border-radius:inherit;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 100%)}
-.bs-country svg{display:block;width:100%;height:100%}
+.bs-art{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;border-radius:inherit;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+.bs-art-japan{background-size:auto 200%;background-position:left top;background-repeat:repeat-x;opacity:.8;filter:saturate(.85)}
+.bs-art-korea{background-size:auto 118%;background-position:43% 50%;opacity:.85}
 .bs-clouds{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;border-radius:inherit;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 68%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(90deg,#000 0,#000 68%,rgba(0,0,0,.35) 100%)}
 .bs-clouds::before,.bs-clouds::after{content:"";position:absolute;top:0;left:0;height:100%;background-image:var(--bs-cloud);background-repeat:repeat;will-change:transform;backface-visibility:hidden}
 .bs-clouds::before{width:calc(100% + 80px);background-size:80px 40px;opacity:.2;animation:bs-cloud-drift-a 26s linear infinite}
@@ -764,20 +770,14 @@ window.__ModuleLoader__.load({
             },
           }))),
         hasBalance && h('span', { className: 'bs-gloss', 'aria-hidden': true }),
-        hasBalance && COUNTRY_ART[effect] && h('span', {
-          className: 'bs-country', 'aria-hidden': true,
-          style: { color: ink.ink, opacity: .95 },
-        },
-        h('svg', {
-          viewBox: '0 0 264 32', preserveAspectRatio: 'xMidYMax meet', 'aria-hidden': true,
-        }, COUNTRY_ART[effect].map((entry, index) => (typeof entry === 'string'
-          ? h('path', { key: index, d: entry, fill: 'currentColor' })
-          : h('path', {
-            key: index, d: entry.d, fill: 'currentColor',
-            fillRule: entry.rule === 'evenodd' ? 'evenodd' : undefined,
-            opacity: entry.opacity,
-            transform: entry.transform,
-          }))))),
+        hasBalance && effect === 'japan' && h('span', {
+          className: 'bs-art bs-art-japan', 'aria-hidden': true,
+          style: { backgroundImage: `url("${ART_JAPAN_WAVE}")` },
+        }),
+        hasBalance && effect === 'korea' && h('span', {
+          className: 'bs-art bs-art-korea', 'aria-hidden': true,
+          style: { backgroundImage: `url("${ART_KOREA_TAEGEUK}")` },
+        }),
         hasBalance && effect === 'clouds' && h('span', {
           className: 'bs-clouds', 'aria-hidden': true,
           style: { '--bs-cloud': cloudTile(ink.ink) },
