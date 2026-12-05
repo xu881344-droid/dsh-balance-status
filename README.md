@@ -1,6 +1,6 @@
 # DSH 余额状态条 · Balance Status Bar
 
-> 一个为 **DeepSeek Harness (DSH)** 打造的液态玻璃余额状态条插件：实时读取账号充值余额，以水波 / 枫叶 / 雨滴 / 樱花 / 流星 / 雪花六种动态效果展示，支持预警线与满格金额设置。
+> 一个为 **DeepSeek Harness (DSH)** 打造的液态玻璃余额状态条插件：实时读取账号充值余额，以水波 / 枫叶 / 雨滴 / 樱花 / 流星 / 雪花 / 韩国地标七种动态效果展示，支持预警线与满格金额设置。
 
 ![preview](docs/preview.svg)
 
@@ -14,7 +14,7 @@
 
 - **真实余额**：直接读取账号「充值余额」（与 DSH 设置 → 账号与余额一致），每 15 秒自动刷新，窗口聚焦时立即刷新，余额下降时数字会轻跳提示；
 - **液态玻璃质感**：胶囊形玻璃状态条，渐变液体 + 顶部高光 + 内缘亮边 + 柔和投影，浅色 / 暗色主题自动适配；
-- **六种动态效果**（设置里切换）：
+- **七种动态效果**（设置里切换）：
   | 效果 | 说明 |
   | --- | --- |
   | 水波 | 双层白色水波持续扫过 + 液体气泡 |
@@ -23,6 +23,7 @@
   | 樱花飘落 | 五瓣带缺口樱花，翻滚旋转飘落 |
   | 流星 | 带明亮光头的流星斜向下坠落、拖尾淡出 |
   | 雪花 | 六臂雪花晶体缓缓飘落、轻微摇摆旋转，伴细微雪尘 |
+| 韩国地标 | 光化门宫门 + N 首尔塔剪影，沿状态条缓慢横向巡游 |
 - **消耗可视化**：液体高度 = 余额 / 满格金额，白色部分表示已消耗比例；
 - **预警刻度**：预警线在条上以玻璃刻度标记，余额低于预警线时整条变高亮黄，高于时为天蓝；
 - **自定义状态颜色**：高于 / 低于预警线两种状态的颜色可从 Office 风格色板中自由选择；
@@ -60,7 +61,7 @@
 | --- | --- |
 | 预警线 | 余额低于该值整条变高亮黄，高于变天蓝，同时在条上显示刻度 |
 | 满格金额 | 液体 100% 对应的金额（一般填你的充值总额），液体高度 = 余额 ÷ 满格金额 |
-| 动态效果 | 水波 / 枫叶飘落 / 雨滴波纹 / 樱花飘落 / 流星 / 雪花 |
+| 动态效果 | 水波 / 枫叶飘落 / 雨滴波纹 / 樱花飘落 / 流星 / 雪花 / 韩国地标 |
 | 高于 / 低于预警线颜色 | 从 Office 风格色板（36 色）中分别选择两种状态颜色，文字自动适配明暗 |
 
 设置通过 DSH 设置服务持久化到 profile 配置中，重启后保留。
@@ -110,7 +111,7 @@ pnpm install          # 仅安装宿主端依赖
 
 ## English
 
-**Balance Status Bar** is a liquid-glass balance plugin for **DeepSeek Harness**: it reads your account recharge balance through the account Remote and renders it as a glass capsule at the sidebar foot, with six selectable ambient effects (waves, maple leaves, rhythmic raindrops, cherry blossoms, meteors, snowflakes), a warning-line tick and a consumed-amount white region. Light and dark themes are supported automatically.
+**Balance Status Bar** is a liquid-glass balance plugin for **DeepSeek Harness**: it reads your account recharge balance through the account Remote and renders it as a glass capsule at the sidebar foot, with seven selectable ambient effects (waves, maple leaves, rhythmic raindrops, cherry blossoms, meteors, snowflakes, a Korean landmark skyline), a warning-line tick and a consumed-amount white region. Light and dark themes are supported automatically.
 
 Install: clone the repository, run `pnpm install` inside the folder (the bundle is loaded as a link, so its host-side dependency must resolve locally), then add the folder from DSH → Plugins → Add plugin, and restart DSH.
 
