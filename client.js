@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.18.1
+// v2.19.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -41,6 +41,11 @@ window.__ModuleLoader__.load({
     const RETRY_MAX_MS = 15000
 
     const EFFECTS = ['wave', 'maple', 'rain', 'sakura', 'meteor', 'snow']
+    // Microsoft Office inspired colour palette for the two state colours.
+    const COLOR_PALETTE = [
+      '#FFD400', '#FFC000', '#ED7D31', '#FF7C80', '#FF0000', '#C00000', '#7030A0', '#A5A5A5',
+      '#92D050', '#00B050', '#00B0A0', '#00B0F0', '#87CEEB', '#0070C0', '#002060', '#9DC3E6',
+    ]
     // Eleven-point maple leaf matching the Canadian flag design. Path from
     // Font Awesome Free 5.15.4 (brand icon "canadian-maple-leaf", CC BY 4.0),
     // viewBox 0 0 512 512.
@@ -174,6 +179,12 @@ window.__ModuleLoader__.load({
 .bs-input:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#247bbf));outline-offset:1px}
 .bs-select{box-sizing:border-box;height:28px;padding:2px 6px;border:.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l1,#ccc));border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-card-tile-fill,transparent);color:var(--dsw-alias-label-primary,#222);font:inherit;cursor:pointer}
 .bs-select:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#247bbf));outline-offset:1px}
+.bs-colors{display:flex;flex-direction:column;gap:8px}
+.bs-swatches{display:flex;flex-wrap:wrap;gap:5px}
+.bs-swatch{width:18px;height:18px;padding:0;border-radius:6px;border:1px solid rgba(20,33,43,.18);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.bs-swatch:hover{transform:scale(1.1)}
+.bs-swatch:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#247bbf));outline-offset:1px}
+.bs-swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--dsw-specific-input-major,#fff),0 0 0 3.5px var(--dsw-alias-label-primary,#222)}
 .bs-error{font-size:11px;line-height:15px;color:var(--dsw-alias-state-error-primary,#d33)}
 `
 
@@ -228,6 +239,26 @@ window.__ModuleLoader__.load({
       } catch {
         return /^#[0-9a-f]{3,8}$/i.test(value) || /^(rgb|hsl|oklch|color)\(/.test(value)
       }
+    }
+
+    /** Relative luminance of a hex colour (0 dark … 1 light); non-hex returns 1. */
+    function hexLuminance(value) {
+      const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value || '')
+      if (!match) return 1
+      let hex = match[1]
+      if (hex.length === 3) hex = hex.split('').map(part => part + part).join('')
+      const channels = [0, 2, 4].map(index => {
+        const channel = parseInt(hex.slice(index, index + 2), 16) / 255
+        return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+      })
+      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+    }
+
+    /** Text/icon ink that stays readable on a given state colour. */
+    function inkFor(value) {
+      return hexLuminance(value) > 0.42
+        ? { ink: '#0d1721', soft: 'rgba(20,33,43,.75)', shadow: '0 1px 0 rgba(255,255,255,.35)' }
+        : { ink: '#f7fbff', soft: 'rgba(255,255,255,.85)', shadow: '0 1px 2px rgba(0,0,0,.4)' }
     }
 
     function SlidersIcon() {
@@ -294,6 +325,8 @@ window.__ModuleLoader__.load({
       const panelRef = useRef(null)
       const [error, setError] = useState('')
       const [draftEffect, setDraftEffect] = useState(EFFECTS.includes(config.effect) ? config.effect : 'wave')
+      const [draftHigh, setDraftHigh] = useState(validColor(config.fillHigh) ? config.fillHigh : FALLBACK.fillHigh)
+      const [draftLow, setDraftLow] = useState(validColor(config.fillLow) ? config.fillLow : FALLBACK.fillLow)
       const [pos, setPos] = useState(() => {
         const rect = anchorRect()
         return { left: clamp(rect.right - 252, 8, Math.max(8, window.innerWidth - 260)), top: clamp(rect.bottom + 8, 8, Math.max(8, window.innerHeight - 340)) }
@@ -392,6 +425,14 @@ window.__ModuleLoader__.load({
           .catch(reportSaveFailure)
       }
 
+      const saveColor = (field, color, setDraft) => {
+        setDraft(color)
+        setError('')
+        form.set(field, color)
+          .then((ok) => { if (!ok) reportSaveFailure() })
+          .catch(reportSaveFailure)
+      }
+
       return ReactDOM.createPortal(
         h('div', {
           ref: panelRef, className: 'bs-pop', role: 'dialog',
@@ -419,6 +460,25 @@ window.__ModuleLoader__.load({
             value: draftEffect,
             onChange: (event) => { setDraftEffect(event.target.value); saveEffect(event.target.value) },
           }, EFFECTS.map(id => h('option', { key: id, value: id }, t(`effect.${id}`))))),
+        h('div', { className: 'bs-colors' },
+          h('div', { className: 'bs-row' },
+            h('span', { className: 'bs-row-label' }, t('settings.colorHigh')),
+            h('div', { className: 'bs-swatches' },
+              COLOR_PALETTE.map(color => h('button', {
+                key: color, type: 'button', className: 'bs-swatch',
+                style: { background: color }, title: color, 'aria-label': color,
+                'aria-pressed': draftHigh.toUpperCase() === color.toUpperCase() ? 'true' : 'false',
+                onClick: () => saveColor('fillHigh', color, setDraftHigh),
+              })))),
+          h('div', { className: 'bs-row' },
+            h('span', { className: 'bs-row-label' }, t('settings.colorLow')),
+            h('div', { className: 'bs-swatches' },
+              COLOR_PALETTE.map(color => h('button', {
+                key: color, type: 'button', className: 'bs-swatch',
+                style: { background: color }, title: color, 'aria-label': color,
+                'aria-pressed': draftLow.toUpperCase() === color.toUpperCase() ? 'true' : 'false',
+                onClick: () => saveColor('fillLow', color, setDraftLow),
+              }))))),
         error ? h('span', { className: 'bs-error', role: 'alert' }, error) : null),
         document.body)
     }
@@ -471,7 +531,9 @@ window.__ModuleLoader__.load({
       const fillLow = validColor(config.fillLow) ? config.fillLow : FALLBACK.fillLow
       const fillHigh = validColor(config.fillHigh) ? config.fillHigh : FALLBACK.fillHigh
       const fill = low ? fillLow : fillHigh
+      const ink = inkFor(fill)
       const hasBalance = typeof balanceText === 'string' && balanceText.length > 0
+      const gearStyle = hasBalance ? { color: ink.soft } : undefined
       const balanceLabel = `${t('widget.balance')} ${formatMoney(hasBalance ? balanceText : '', currency)}`
       const warningLabel = `${t('widget.warning')} ${formatMoney(warningLine, currency)}`
 
@@ -492,7 +554,9 @@ window.__ModuleLoader__.load({
           ? 'linear-gradient(180deg, rgba(255,255,255,.76) 0%, rgba(255,255,255,.54) 100%)'
           : 'linear-gradient(180deg, #fafcfe 0%, #e8edf3 100%)',
       }
-      const contentStyle = hasBalance ? undefined : { color: 'var(--dsw-alias-label-primary)' }
+      const contentStyle = hasBalance
+        ? { color: ink.ink, textShadow: ink.shadow }
+        : { color: 'var(--dsw-alias-label-primary)' }
       const effect = EFFECTS.includes(config.effect) ? config.effect : 'wave'
       const showBubbles = hasBalance && ratio > 0.12
       const liquidPercent = (ratio * 100).toFixed(2)
@@ -594,6 +658,7 @@ window.__ModuleLoader__.load({
         h('span', { className: 'bs-sr' }, hasBalance ? (low ? t('a11y.low') : t('a11y.high')) : t('a11y.unavailable')),
         h('button', {
           ref: gearRef, type: 'button', className: 'bs-gear',
+          style: gearStyle,
           'aria-label': t('settings.title'), title: t('settings.title'),
           'aria-haspopup': 'dialog', 'aria-expanded': open,
           onClick: () => setOpen(previous => !previous),
@@ -625,6 +690,8 @@ window.__ModuleLoader__.load({
             'settings.fullAmount': '满格金额',
             'settings.amountInvalid': '满格金额必须大于 0。',
             'settings.effect': '动态效果',
+            'settings.colorHigh': '高于预警线颜色',
+            'settings.colorLow': '低于预警线颜色',
             'effect.wave': '水波',
             'effect.maple': '枫叶飘落',
             'effect.rain': '雨滴波纹',
@@ -646,6 +713,8 @@ window.__ModuleLoader__.load({
             'settings.fullAmount': 'Full amount',
             'settings.amountInvalid': 'The full amount must be greater than 0.',
             'settings.effect': 'Ambient effect',
+            'settings.colorHigh': 'Colour above the warning line',
+            'settings.colorLow': 'Colour below the warning line',
             'effect.wave': 'Waves',
             'effect.maple': 'Maple leaves',
             'effect.rain': 'Raindrops',
