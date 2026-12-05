@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.19.0
+// v2.19.1
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -41,10 +41,25 @@ window.__ModuleLoader__.load({
     const RETRY_MAX_MS = 15000
 
     const EFFECTS = ['wave', 'maple', 'rain', 'sakura', 'meteor', 'snow']
-    // Microsoft Office inspired colour palette for the two state colours.
+    // Microsoft Office inspired colour palette; every swatch carries its own
+    // human readable colour name (localized) instead of a hex code.
     const COLOR_PALETTE = [
-      '#FFD400', '#FFC000', '#ED7D31', '#FF7C80', '#FF0000', '#C00000', '#7030A0', '#A5A5A5',
-      '#92D050', '#00B050', '#00B0A0', '#00B0F0', '#87CEEB', '#0070C0', '#002060', '#9DC3E6',
+      { value: '#FFD400', key: 'color.brightYellow' },
+      { value: '#FFC000', key: 'color.gold' },
+      { value: '#ED7D31', key: 'color.orange' },
+      { value: '#FF7C80', key: 'color.coral' },
+      { value: '#FF0000', key: 'color.red' },
+      { value: '#C00000', key: 'color.burgundy' },
+      { value: '#7030A0', key: 'color.purple' },
+      { value: '#A5A5A5', key: 'color.silver' },
+      { value: '#92D050', key: 'color.lime' },
+      { value: '#00B050', key: 'color.emerald' },
+      { value: '#00B0A0', key: 'color.teal' },
+      { value: '#00B0F0', key: 'color.azure' },
+      { value: '#87CEEB', key: 'color.skyBlue' },
+      { value: '#0070C0', key: 'color.sapphire' },
+      { value: '#002060', key: 'color.navy' },
+      { value: '#9DC3E6', key: 'color.mistyBlue' },
     ]
     // Eleven-point maple leaf matching the Canadian flag design. Path from
     // Font Awesome Free 5.15.4 (brand icon "canadian-maple-leaf", CC BY 4.0),
@@ -433,6 +448,12 @@ window.__ModuleLoader__.load({
           .catch(reportSaveFailure)
       }
 
+      /** Human readable palette name of a stored colour value. */
+      const colorName = (value) => {
+        const entry = COLOR_PALETTE.find(item => item.value.toUpperCase() === String(value || '').toUpperCase())
+        return entry ? t(entry.key) : t('settings.customColor')
+      }
+
       return ReactDOM.createPortal(
         h('div', {
           ref: panelRef, className: 'bs-pop', role: 'dialog',
@@ -462,22 +483,22 @@ window.__ModuleLoader__.load({
           }, EFFECTS.map(id => h('option', { key: id, value: id }, t(`effect.${id}`))))),
         h('div', { className: 'bs-colors' },
           h('div', { className: 'bs-row' },
-            h('span', { className: 'bs-row-label' }, t('settings.colorHigh')),
+            h('span', { className: 'bs-row-label' }, `${t('settings.colorHigh')} · ${colorName(draftHigh)}`),
             h('div', { className: 'bs-swatches' },
-              COLOR_PALETTE.map(color => h('button', {
-                key: color, type: 'button', className: 'bs-swatch',
-                style: { background: color }, title: color, 'aria-label': color,
-                'aria-pressed': draftHigh.toUpperCase() === color.toUpperCase() ? 'true' : 'false',
-                onClick: () => saveColor('fillHigh', color, setDraftHigh),
+              COLOR_PALETTE.map(item => h('button', {
+                key: item.value, type: 'button', className: 'bs-swatch',
+                style: { background: item.value }, title: t(item.key), 'aria-label': t(item.key),
+                'aria-pressed': draftHigh.toUpperCase() === item.value.toUpperCase() ? 'true' : 'false',
+                onClick: () => saveColor('fillHigh', item.value, setDraftHigh),
               })))),
           h('div', { className: 'bs-row' },
-            h('span', { className: 'bs-row-label' }, t('settings.colorLow')),
+            h('span', { className: 'bs-row-label' }, `${t('settings.colorLow')} · ${colorName(draftLow)}`),
             h('div', { className: 'bs-swatches' },
-              COLOR_PALETTE.map(color => h('button', {
-                key: color, type: 'button', className: 'bs-swatch',
-                style: { background: color }, title: color, 'aria-label': color,
-                'aria-pressed': draftLow.toUpperCase() === color.toUpperCase() ? 'true' : 'false',
-                onClick: () => saveColor('fillLow', color, setDraftLow),
+              COLOR_PALETTE.map(item => h('button', {
+                key: item.value, type: 'button', className: 'bs-swatch',
+                style: { background: item.value }, title: t(item.key), 'aria-label': t(item.key),
+                'aria-pressed': draftLow.toUpperCase() === item.value.toUpperCase() ? 'true' : 'false',
+                onClick: () => saveColor('fillLow', item.value, setDraftLow),
               }))))),
         error ? h('span', { className: 'bs-error', role: 'alert' }, error) : null),
         document.body)
@@ -692,6 +713,23 @@ window.__ModuleLoader__.load({
             'settings.effect': '动态效果',
             'settings.colorHigh': '高于预警线颜色',
             'settings.colorLow': '低于预警线颜色',
+            'settings.customColor': '自定义',
+            'color.brightYellow': '高亮黄',
+            'color.gold': '金黄',
+            'color.orange': '橙色',
+            'color.coral': '珊瑚粉',
+            'color.red': '正红',
+            'color.burgundy': '酒红',
+            'color.purple': '紫色',
+            'color.silver': '银灰',
+            'color.lime': '草绿',
+            'color.emerald': '翠绿',
+            'color.teal': '青碧',
+            'color.azure': '亮蓝',
+            'color.skyBlue': '天蓝',
+            'color.sapphire': '宝蓝',
+            'color.navy': '藏青',
+            'color.mistyBlue': '雾蓝',
             'effect.wave': '水波',
             'effect.maple': '枫叶飘落',
             'effect.rain': '雨滴波纹',
@@ -715,6 +753,23 @@ window.__ModuleLoader__.load({
             'settings.effect': 'Ambient effect',
             'settings.colorHigh': 'Colour above the warning line',
             'settings.colorLow': 'Colour below the warning line',
+            'settings.customColor': 'Custom',
+            'color.brightYellow': 'Bright yellow',
+            'color.gold': 'Gold',
+            'color.orange': 'Orange',
+            'color.coral': 'Coral',
+            'color.red': 'Red',
+            'color.burgundy': 'Burgundy',
+            'color.purple': 'Purple',
+            'color.silver': 'Silver',
+            'color.lime': 'Lime green',
+            'color.emerald': 'Emerald',
+            'color.teal': 'Teal',
+            'color.azure': 'Azure',
+            'color.skyBlue': 'Sky blue',
+            'color.sapphire': 'Sapphire',
+            'color.navy': 'Navy',
+            'color.mistyBlue': 'Misty blue',
             'effect.wave': 'Waves',
             'effect.maple': 'Maple leaves',
             'effect.rain': 'Raindrops',
