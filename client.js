@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.20.1
+// v2.21.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -40,7 +40,17 @@ window.__ModuleLoader__.load({
     const RETRY_MS = 2500
     const RETRY_MAX_MS = 15000
 
-    const EFFECTS = ['wave', 'maple', 'rain', 'sakura', 'meteor', 'snow', 'korea']
+    // Effects are grouped in the settings picker: natural ambience versus
+    // country landmark themes.
+    const EFFECT_GROUPS = [
+      { key: 'nature', effects: ['wave', 'maple', 'rain', 'sakura', 'meteor', 'snow', 'clouds'] },
+      { key: 'country', effects: ['korea'] },
+    ]
+    const EFFECTS = EFFECT_GROUPS.flatMap(group => group.effects)
+    /** Ruyi cloud scroll tile painted in the status-bar ink colour. */
+    function cloudTile(ink) {
+      return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='${encodeURIComponent(ink)}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 30q10-12 20 0t20 0t20 0t20 0'/%3E%3Cpath d='M0 20q10-12 20 0t20 0t20 0t20 0'/%3E%3Cpath d='M22 30q3-7 9-2'/%3E%3Cpath d='M52 20q3-7 9-2'/%3E%3Cpath d='M12 11q3-6 8-1'/%3E%3C/g%3E%3C/svg%3E")`
+    }
     // Country landmark themes: each entry lists SVG paths on a 160x32 viewBox
     // that draw that country's best-known landmark as a silhouette.
     const COUNTRY_ART = {
@@ -179,6 +189,7 @@ window.__ModuleLoader__.load({
 .bs-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;contain:paint}
 .bs-country{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.9) 10%,#000 30%,#000 72%,rgba(0,0,0,.55) 88%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.9) 10%,#000 30%,#000 72%,rgba(0,0,0,.55) 88%,transparent 100%)}
 .bs-country svg{display:block;width:100%;height:100%}
+.bs-clouds{position:absolute;inset:0;z-index:1;pointer-events:none;background-repeat:repeat;background-size:80px 40px;opacity:.22;border-radius:inherit}
 .bs-maple{position:absolute;top:-16px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-fall 6s linear infinite}
 .bs-maple svg,.bs-sakura svg{display:block;width:100%;height:100%;overflow:visible}
 .bs-sakura{position:absolute;top:-16px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-fall 7s linear infinite}
@@ -520,7 +531,10 @@ window.__ModuleLoader__.load({
             className: 'bs-select',
             value: draftEffect,
             onChange: (event) => { setDraftEffect(event.target.value); saveEffect(event.target.value) },
-          }, EFFECTS.map(id => h('option', { key: id, value: id }, t(`effect.${id}`))))),
+          }, EFFECT_GROUPS.map(group => h('optgroup', {
+            key: group.key,
+            label: t(`settings.group.${group.key}`),
+          }, group.effects.map(id => h('option', { key: id, value: id }, t(`effect.${id}`))))))),
         h('div', { className: 'bs-colors' },
           h('div', { className: 'bs-row' },
             h('span', { className: 'bs-row-label' }, `${t('settings.colorHigh')} · ${colorName(draftHigh)}`),
@@ -711,6 +725,10 @@ window.__ModuleLoader__.load({
         }, COUNTRY_ART[effect].map((d, index) => h('path', {
           key: index, d, fill: 'currentColor', fillRule: 'evenodd',
         })))),
+        hasBalance && effect === 'clouds' && h('span', {
+          className: 'bs-clouds', 'aria-hidden': true,
+          style: { backgroundImage: cloudTile(ink.ink) },
+        }),
         hasBalance && h('span', { className: 'bs-gloss', 'aria-hidden': true }),
         hasBalance && h('span', { className: 'bs-rim', 'aria-hidden': true }),
         hasBalance && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
@@ -760,6 +778,8 @@ window.__ModuleLoader__.load({
             'settings.fullAmount': '满格金额',
             'settings.amountInvalid': '满格金额必须大于 0。',
             'settings.effect': '动态效果',
+            'settings.group.nature': '自然效果',
+            'settings.group.country': '国家主题',
             'settings.colorHigh': '高于预警线颜色',
             'settings.colorLow': '低于预警线颜色',
             'settings.customColor': '自定义',
@@ -805,6 +825,7 @@ window.__ModuleLoader__.load({
             'effect.sakura': '樱花飘落',
             'effect.meteor': '流星',
             'effect.snow': '雪花',
+            'effect.clouds': '云纹底纹',
             'effect.korea': '韩国 · 光化门与首尔塔',
             'settings.saveFailed': '保存失败，请重试。',
           },
@@ -821,6 +842,8 @@ window.__ModuleLoader__.load({
             'settings.fullAmount': 'Full amount',
             'settings.amountInvalid': 'The full amount must be greater than 0.',
             'settings.effect': 'Ambient effect',
+            'settings.group.nature': 'Natural effects',
+            'settings.group.country': 'Country themes',
             'settings.colorHigh': 'Colour above the warning line',
             'settings.colorLow': 'Colour below the warning line',
             'settings.customColor': 'Custom',
@@ -866,6 +889,7 @@ window.__ModuleLoader__.load({
             'effect.sakura': 'Cherry blossoms',
             'effect.meteor': 'Meteors',
             'effect.snow': 'Snowflakes',
+            'effect.clouds': 'Cloud pattern',
             'effect.korea': 'South Korea · Gwanghwamun & N Seoul Tower',
             'settings.saveFailed': 'Saving failed. Please try again.',
           },
