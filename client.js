@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.21.1
+// v2.22.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -44,7 +44,7 @@ window.__ModuleLoader__.load({
     // country landmark themes.
     const EFFECT_GROUPS = [
       { key: 'nature', effects: ['wave', 'maple', 'rain', 'sakura', 'meteor', 'snow', 'clouds'] },
-      { key: 'country', effects: ['korea'] },
+      { key: 'country', effects: ['korea', 'japan'] },
     ]
     const EFFECTS = EFFECT_GROUPS.flatMap(group => group.effects)
     /** Ruyi cloud scroll tile painted in the status-bar ink colour. */
@@ -54,19 +54,40 @@ window.__ModuleLoader__.load({
     // Country landmark themes: each entry lists SVG paths on a 160x32 viewBox
     // that draw that country's best-known landmark as a silhouette.
     const COUNTRY_ART = {
-      // Gwanghwamun gate (left) with N Seoul Tower on Namsan (right).
+      // Korean folk tiger head with the taeguk ring and trigram bars: the
+      // traditional "taeguk tiger" motif (solid silhouette, engraved details).
       korea: [
-        'M54 32V26H90V32Z',
-        'M58 26V19H86V26Z',
-        'M50 19L58 14H86L94 19Z',
-        'M60 14V10H84V14Z',
-        'M54 10L62 6H82L90 10Z',
-        'M66 6V4.5H78V6Z',
-        'M92 32C98 25 108 22 122 32Z',
-        'M108 24L110 8H114L116 24Z',
-        'M106.5 16H117.5V18.5H106.5Z',
-        'M111 8V2H113V8Z',
-        'M100 32V28H124V32Z',
+        {
+          d: 'M72 14L69 6L76 10C78 9 82 9 84 10L91 6L88 14C92 15 94 18 94 21C94 26 90 29 86 29C83 31 79 31 76 29C71 29 67 26 67 21C67 18 69 15 72 14Z'
+            + 'M74.5 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0Z'
+            + 'M81.5 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0Z'
+            + 'M79 22H82L80.5 25Z'
+            + 'M75.5 12.6H77.5V14H75.5Z'
+            + 'M79.5 11.8H81.5V13.2H79.5Z'
+            + 'M83.5 12.6H85.5V14H83.5Z',
+          rule: 'evenodd',
+        },
+        'M120 14a6 6 0 1 0 0 12a6 6 0 1 0 0-12Z M120 16.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z',
+        'M131 15H138V16.4H131Z',
+        'M131 19.3H138V20.7H131Z',
+        'M131 23.6H138V25H131Z',
+      ],
+      // Ukiyo-e print: Mt Fuji with a snow cap, a Hokusai style cresting wave,
+      // the rising sun and a torii gate (static woodblock silhouette).
+      japan: [
+        {
+          d: 'M92 29C100 20 106 14 109 11C112 14 118 20 126 29Z'
+            + 'M105 15C107 13 111 13 113 15L111 18L108 16Z',
+          rule: 'evenodd',
+        },
+        'M12 29C14 20 20 15 30 15C38 15 43 20 45 25C38 22 32 24 29 29Z',
+        'M30 15C30 8 37 5 43 10C47 4 55 6 55 12C55 16 51 18 47 16C49 12 45 10 43 14C40 10 33 11 32 15Z',
+        'M60 29C64 25.5 70 25.5 74 29Z',
+        'M134 5a5 5 0 1 0 0 10a5 5 0 1 0 0-10Z',
+        'M138 29V20H140V29Z',
+        'M148 29V20H150V29Z',
+        'M136 20H152V21.6H136Z',
+        'M139.5 16.4H148.5V18H139.5Z',
       ],
     }
     // Microsoft Office inspired colour palette; every swatch carries its own
@@ -727,9 +748,12 @@ window.__ModuleLoader__.load({
         },
         h('svg', {
           viewBox: '0 0 160 32', preserveAspectRatio: 'none', 'aria-hidden': true,
-        }, COUNTRY_ART[effect].map((d, index) => h('path', {
-          key: index, d, fill: 'currentColor', fillRule: 'evenodd',
-        })))),
+        }, COUNTRY_ART[effect].map((entry, index) => (typeof entry === 'string'
+          ? h('path', { key: index, d: entry, fill: 'currentColor' })
+          : h('path', {
+            key: index, d: entry.d, fill: 'currentColor',
+            fillRule: entry.rule === 'evenodd' ? 'evenodd' : undefined,
+          }))))),
         hasBalance && effect === 'clouds' && h('span', {
           className: 'bs-clouds', 'aria-hidden': true,
           style: { '--bs-cloud': cloudTile(ink.ink) },
@@ -831,7 +855,8 @@ window.__ModuleLoader__.load({
             'effect.meteor': '流星',
             'effect.snow': '雪花',
             'effect.clouds': '云纹底纹',
-            'effect.korea': '韩国 · 光化门与首尔塔',
+            'effect.korea': '韩国 · 太极虎',
+            'effect.japan': '日本 · 浮世绘',
             'settings.saveFailed': '保存失败，请重试。',
           },
           en: {
@@ -895,7 +920,8 @@ window.__ModuleLoader__.load({
             'effect.meteor': 'Meteors',
             'effect.snow': 'Snowflakes',
             'effect.clouds': 'Cloud pattern',
-            'effect.korea': 'South Korea · Gwanghwamun & N Seoul Tower',
+            'effect.korea': 'South Korea · Taeguk tiger',
+            'effect.japan': 'Japan · Ukiyo-e print',
             'settings.saveFailed': 'Saving failed. Please try again.',
           },
         }), 'balance-status: dictionaries')
