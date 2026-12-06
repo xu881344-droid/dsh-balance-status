@@ -1,0 +1,77 @@
+name: 🐛 Bug report / 问题反馈
+description: Report a problem with the balance status bar plugin / 反馈插件问题
+title: '[Bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量提供复现步骤与环境信息。
+        Thanks for the report — please include reproduction steps and environment details.
+
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version / DSH 版本
+      description: DSH 设置 → 关于 中的版本号
+      placeholder: 'e.g. 0.2.2-rc.5'
+    validations:
+      required: true
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version / 插件版本
+      placeholder: 'e.g. v2.27.0'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS / 操作系统
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme / 主题
+      options:
+        - Light / 浅色
+        - Dark / 暗色
+        - Both / 两者都有问题
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened / 问题描述
+      description: 状态条不显示、余额不刷新、动画异常、设置无法保存等
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1. 打开 DSH
+        2. 侧边栏底部状态条…
+        3. …
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / 截图
+      description: 可直接拖拽图片（余额数字请自行打码）
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / 日志
+      description: DSH 开发控制台、插件日志或错误弹窗内容
+      render: shell

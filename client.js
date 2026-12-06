@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.26.1
+// v2.27.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {

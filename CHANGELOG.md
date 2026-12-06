@@ -2,6 +2,11 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## v2.27.0 (2026-12-06)
+
+- 项目工程化完善：新增 GitHub Actions CI（`tests/smoke.mjs` 校验 Bundle 结构与语法）、Issue / PR 模板、`CONTRIBUTING.md` 贡献指南；
+- README 增加徽章、质量保障与参与贡献章节，界面预览图重绘（浅色 / 暗色主题自适应）。
+
 ## v2.26.1 (2026-12-06)
 
 - 完善项目介绍与 README：新增徽章、插件定位与设计目标说明、效果说明表格、常见问题；英文介绍同步更新，为 GitHub 发布做准备。

@@ -1,17 +1,21 @@
 # DSH 余额状态条 · Balance Status Bar
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-v2.26.1-87CEEB">
+  <img alt="version" src="https://img.shields.io/badge/version-v2.27.0-87CEEB">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-FFD400">
   <img alt="platform" src="https://img.shields.io/badge/platform-DeepSeek%20Harness-111111">
   <img alt="effects" src="https://img.shields.io/badge/ambient%20effects-7-brightgreen">
+  <img alt="ci" src="https://github.com/xu881344-droid/dsh-balance-status/actions/workflows/ci.yml/badge.svg">
+  <img alt="stars" src="https://img.shields.io/github/stars/xu881344-droid/dsh-balance-status?style=flat">
 </p>
 
 > **一句话介绍**：为 **DeepSeek Harness (DSH)** 打造的液态玻璃余额状态条 —— 把「充值余额」放到侧边栏底部，一眼看清余额与预警线；余额低于预警线时整条自动变黄，还有 7 种不打扰工作的氛围特效。
 
 ![preview](docs/preview.svg)
 
-**版本** v2.26.1 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
+> 上图：① 余额低于预警线（整条高亮黄） ② 余额高于预警线（整条天蓝）；两种状态颜色均可在设置中更换，共 36 色。
+
+**版本** v2.27.0 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
 
 仓库地址：<https://github.com/xu881344-droid/dsh-balance-status>
 
@@ -95,7 +99,9 @@ balance-status/
 ├── package.json        # Bundle 清单（dsh.bundle / dsh.client）
 ├── icon.svg            # 插件图标
 ├── locale/             # 中英文显示名称与描述
-├── docs/               # 详情文档与预览图
+├── docs/               # 详情文档与界面预览图
+├── .github/            # CI 工作流、Issue / PR 模板
+├── tests/              # 冒烟测试（node tests/smoke.mjs）
 └── LICENSE             # MIT
 ```
 
@@ -120,6 +126,32 @@ pnpm install          # 仅安装宿主端依赖
 ```
 
 修改 `client.js` 后，DSH 的热更新会自动重建并推送到页面（无需重启）；修改 `index.js`（宿主端 Config）后建议重启 DSH。
+
+
+## 🧪 质量保障
+
+GitHub Actions 会在每次 push / PR 时运行 [`tests/smoke.mjs`](tests/smoke.mjs)，校验：
+
+- Bundle 清单（`package.json` 的 `dsh.bundle` / `dsh.client`）与 `cordis.patch.yml` 结构；
+- `index.js`（宿主端 ESM）与 `client.js`（浏览器端）的语法；
+- `locale/*.json` 与 JSON 文件的合法性；
+- 关键扩展点：`sidebar.footer.action` 槽位、`account.getBalance` 调用、七种效果列表。
+
+本地同样可一键运行：
+
+```bash
+node tests/smoke.mjs
+```
+
+## 🤝 参与贡献
+
+欢迎提交 Issue 与 PR：
+
+- 🐛 [报告问题](https://github.com/xu881344-droid/dsh-balance-status/issues/new?template=bug_report.yml)（请附 DSH 版本、插件版本与复现步骤）
+- ✨ [功能建议](https://github.com/xu881344-droid/dsh-balance-status/issues/new?template=feature_request.yml)
+- 代码贡献流程与代码约定见 [CONTRIBUTING.md](CONTRIBUTING.md)
+
+> 本项目为个人社区插件，与 DeepSeek 官方无隶属关系。
 
 ## 📄 许可证与素材
 
