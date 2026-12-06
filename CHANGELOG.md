@@ -2,6 +2,10 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## v2.27.1 (2026-12-06)
+
+- README 顶部新增**真实界面截图**（余额数字已替换为示例值，保护隐私）。
+
 ## v2.27.0 (2026-12-06)
 
 - 项目工程化完善：新增 GitHub Actions CI（`tests/smoke.mjs` 校验 Bundle 结构与语法）、Issue / PR 模板、`CONTRIBUTING.md` 贡献指南；
