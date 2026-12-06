@@ -1,33 +1,52 @@
 # DSH 余额状态条 · Balance Status Bar
 
-> 一个为 **DeepSeek Harness (DSH)** 打造的液态玻璃余额状态条插件：实时读取账号充值余额，以水波 / 枫叶 / 雨滴 / 樱花 / 流星 / 雪花 / 云纹七种动态效果展示
+<p align="center">
+  <img alt="version" src="https://img.shields.io/badge/version-v2.26.0-87CEEB">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-FFD400">
+  <img alt="platform" src="https://img.shields.io/badge/platform-DeepSeek%20Harness-111111">
+  <img alt="effects" src="https://img.shields.io/badge/ambient%20effects-7-brightgreen">
+</p>
+
+> **一句话介绍**：为 **DeepSeek Harness (DSH)** 打造的液态玻璃余额状态条 —— 把「充值余额」放到侧边栏底部，一眼看清余额与预警线；余额低于预警线时整条自动变黄，还有 7 种不打扰工作的氛围特效。
 
 ![preview](docs/preview.svg)
 
-**版本** v2.26.0 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花
+**版本** v2.26.0 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
 
 仓库地址：<https://github.com/xu881344-droid/dsh-balance-status>
 
 ---
 
+## 🧭 为什么做这个插件
+
+用 DSH 跑长任务时，余额藏在「设置 → 账号与余额」里，很容易忘记看一眼；等余额耗尽才发现，任务已经中断了。
+
+这个插件把**真实充值余额**搬到侧边栏底部（账号行上方）：
+- **随时可见**：液态玻璃胶囊样式，和 DSH 界面融为一体，不占地方；
+- **低于预警线自动提醒**：整条变成高亮黄（默认），高于预警线则是天蓝（默认），并在条上标出预警刻度；
+- **消耗一眼看出**：液体高度 = 余额 ÷ 满格金额，白色部分就是已经用掉的比例；
+- **好看但不打扰**：7 种静态/动态氛围特效，全部基于 CSS 合成动画，低开销、可随系统「减少动态效果」自动停用。
+
 ## ✨ 功能特性
 
-- **真实余额**：直接读取账号「充值余额」（与 DSH 设置 → 账号与余额一致），每 15 秒自动刷新，窗口聚焦时立即刷新，余额下降时数字会轻跳提示；
-- **液态玻璃质感**：胶囊形玻璃状态条，渐变液体 + 顶部高光 + 内缘亮边 + 柔和投影，浅色 / 暗色主题自动适配；
-- **七种动态效果**（设置里切换）：水波 / 枫叶飘落 / 雨滴波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
+- **读取真实余额**：直接调用 DSH 账号 Remote（`account.getBalance`），与「设置 → 账号与余额」完全一致；每 15 秒自动刷新，窗口聚焦时立即刷新，余额下降时数字轻跳提示；
+- **液态玻璃质感**：胶囊形玻璃条，渐变液体 + 顶部高光 + 内缘亮边 + 柔和投影，浅色 / 暗色主题自动适配；
+- **七种氛围效果**（齿轮面板切换）：
+
   | 效果 | 说明 |
   | --- | --- |
   | 水波 | 双层白色水波持续扫过 + 液体气泡 |
-  | 枫叶飘落 | 加拿大国旗同款 11 尖枫叶，翻滚旋转飘落 |
+  | 枫叶飘落 | 加拿大国旗同款 11 尖枫叶，3D 翻滚旋转飘落 |
   | 雨滴波纹 | 有节奏的雨滴落点 + 对称同心圆波纹 + 水花光点 |
-  | 樱花飘落 | 五瓣带缺口樱花，翻滚旋转飘落 |
+  | 樱花飘落 | CC0 五瓣带缺口樱花，翻滚旋转飘落 |
   | 流星 | 带明亮光头的流星斜向下坠落、拖尾淡出 |
-  | 雪花 | 六臂雪花晶体缓缓飘落、轻微摇摆旋转，伴细微雪尘 |
-| 云纹底纹 | 双层祥云纹样缓慢流动（视差漂移、纯 transform 动画、可减动效停用） |
-- **消耗可视化**：液体高度 = 余额 / 满格金额，白色部分表示已消耗比例；
-- **预警刻度**：预警线在条上以玻璃刻度标记，余额低于预警线时整条变高亮黄，高于时为天蓝；
-- **自定义状态颜色**：高于 / 低于预警线两种状态的颜色可从 Office 风格色板中自由选择；
-- **性能优先**：全部动画仅使用 CSS `transform` / `opacity`（GPU 合成），支持系统「减少动态效果」。
+  | 雪花 | 六臂雪花晶体分近/中/远三层飘落，伴细微雪尘 |
+  | 云纹 | 传统祥云纹样双层视差流动（纯 transform 动画） |
+
+- **消耗可视化**：液体高度 = 余额 ÷ 满格金额，白色部分表示已消耗比例；
+- **预警刻度**：预警线以玻璃刻度标记在条上，余额低于预警线时整条变高亮黄，高于时为天蓝；
+- **自定义状态颜色**：高于 / 低于预警线两种状态可分别从 36 色 Office 风格色板中选择（颜色带中文名，如「天蓝」「酒红」），文字明暗自动适配；
+- **性能优先**：所有动画仅使用 `transform` / `opacity`（GPU 合成），支持系统「减少动态效果」。
 
 ## 📦 安装
 
@@ -71,7 +90,7 @@
 ```
 balance-status/
 ├── index.js            # 宿主端：声明可编辑的 Config 表单（volatile 字段）
-├── client.js           # 浏览器端：状态条渲染、余额读取、六种效果、设置面板
+├── client.js           # 浏览器端：状态条渲染、余额读取、七种效果、设置面板
 ├── cordis.patch.yml    # Bundle 补丁：向 DSH 插件树插入本插件
 ├── package.json        # Bundle 清单（dsh.bundle / dsh.client）
 ├── icon.svg            # 插件图标
@@ -86,6 +105,12 @@ balance-status/
 - 使用 DSH 官方扩展点：`sidebar.footer.action` 槽位、`configForms` 设置表单、账号 Remote `account.getBalance`、主题服务 `theme`；
 - 宿主端依赖 `@deepseek-ai/schemastery`（与 DSH 同版本 3.19.0），安装前请先执行 `pnpm install`；
 - 未登录 DeepSeek 账号时状态条显示 `余额 ¥--`（中性样式），登录后自动恢复。
+
+## ❓ 常见问题
+
+- **插件不显示？** 确认已执行 `pnpm install`，并在 DSH 插件面板启用后重启一次 DSH；
+- **余额不刷新？** 状态条每 15 秒自动刷新，切换窗口也会立即刷新；若仍不同步，检查 DSH 是否已登录账号；
+- **动画卡顿？** 所有效果均为合成动画；如系统开启了「减少动态效果」，动画会自动停用。
 
 ## 🛠 开发
 
@@ -111,7 +136,7 @@ pnpm install          # 仅安装宿主端依赖
 
 ## English
 
-**Balance Status Bar** is a liquid-glass balance plugin for **DeepSeek Harness**: it reads your account recharge balance through the account Remote and renders it as a glass capsule at the sidebar foot, with seven selectable ambient effects (waves, maple leaves, rhythmic raindrops, cherry blossoms, meteors, snowflakes, a Korean landmark skyline), a warning-line tick and a consumed-amount white region. Light and dark themes are supported automatically.
+**Balance Status Bar** is a liquid-glass balance bar plugin for **DeepSeek Harness (DSH)**. It reads your account recharge balance through the account Remote and renders it as a glass capsule at the sidebar foot, with a warning-line tick, a consumed-amount white region, and seven selectable ambient effects (waves, maple leaves, rhythmic raindrops, cherry blossoms, meteors, snowflakes, drifting cloud scrolls). Light and dark themes are supported automatically.
 
 Install: clone the repository, run `pnpm install` inside the folder (the bundle is loaded as a link, so its host-side dependency must resolve locally), then add the folder from DSH → Plugins → Add plugin, and restart DSH.
 
