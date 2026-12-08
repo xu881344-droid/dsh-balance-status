@@ -1,7 +1,7 @@
 # DSH 余额状态条 · Balance Status Bar
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-v2.28.0-87CEEB">
+  <img alt="version" src="https://img.shields.io/badge/version-v2.28.1-87CEEB">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-FFD400">
   <img alt="platform" src="https://img.shields.io/badge/platform-DeepSeek%20Harness-111111">
   <img alt="effects" src="https://img.shields.io/badge/ambient%20effects-7-brightgreen">
@@ -15,7 +15,7 @@
 
 > 上图：① 余额低于预警线（整条高亮黄） ② 余额高于预警线（整条天蓝）；两种状态颜色均可在设置中更换，共 36 色。
 
-**版本** v2.28.0 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
+**版本** v2.28.1 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
 
 仓库地址：<https://github.com/xu881344-droid/dsh-balance-status>
 
@@ -49,7 +49,7 @@
   | 水波 | 双层白色水波持续扫过 + 液体气泡 |
   | 枫叶飘落 | 加拿大国旗同款 11 尖枫叶，3D 翻滚旋转飘落 |
   | 雨滴波纹 | 有节奏的雨滴落点 + 对称同心圆波纹 + 水花光点 |
-  | 樱花飘落 | CC0 五瓣带缺口樱花，翻滚旋转飘落 |
+  | 樱花飘落 | 单瓣樱花缓缓飘落（《秒速五厘米》风格），随风轻摆、翻转 |
   | 流星 | 带明亮光头的流星斜向下坠落、拖尾淡出 |
   | 雪花 | 六臂雪花晶体分近/中/远三层飘落，伴细微雪尘 |
   | 云纹 | 传统祥云纹样双层视差流动（纯 transform 动画） |

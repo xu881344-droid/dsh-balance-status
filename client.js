@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.28.0
+// v2.28.1
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -46,8 +46,6 @@ window.__ModuleLoader__.load({
     function cloudTile(ink) {
       return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='${encodeURIComponent(ink)}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 30q10-12 20 0t20 0t20 0t20 0'/%3E%3Cpath d='M0 20q10-12 20 0t20 0t20 0t20 0'/%3E%3Cpath d='M22 30q3-7 9-2'/%3E%3Cpath d='M52 20q3-7 9-2'/%3E%3Cpath d='M12 11q3-6 8-1'/%3E%3C/g%3E%3C/svg%3E")`
     }
-    const SAKURA_PETALS_PATH = 'M266.146,183.011c38.797,11.465,26.51-50.785-4.785-24.51c-1.541,1.295-2.043,1.016-0.678-0.635c25.672-30.996-38.6-42.023-24.368-2.543c0.334,0.926,0.014,1.045-0.517,0.16c-22.221-37.119-54.038,23.451-11.018,21.551c1.808-0.08,1.918,0.344,0.174,0.746c-40.99,9.488,11.184,56.52,17.734,17.27c0.306-1.828,0.551-1.553,0.616,0.41c1.252,36.951,55.334,5.959,22.626-11.701C263.967,182.697,264.003,182.376,266.146,183.011z'
-    const SAKURA_CENTER_PATH = 'M254.688,176.291c-2.128-0.32-2.822,0.832-1.546,2.564c1.275,1.73,1.491,3.76,0.478,4.508s-2.891-0.055-4.167-1.785s-2.585-1.408-2.906,0.719c-0.319,2.127-1.604,3.715-2.851,3.525c-1.247-0.188-2.005-2.082-1.685-4.209s-0.833-2.822-2.562-1.545c-1.73,1.277-3.76,1.492-4.509,0.477c-0.749-1.014,0.055-2.889,1.785-4.166c1.729-1.277,1.406-2.586-0.722-2.906c-2.127-0.32-3.713-1.604-3.523-2.852c0.188-1.246,2.082-2.004,4.21-1.684c2.127,0.32,2.821-0.832,1.545-2.563c-1.277-1.732-1.491-3.76-0.478-4.51c1.016-0.748,2.891,0.055,4.167,1.787c1.276,1.73,2.584,1.406,2.904-0.721c0.321-2.127,1.604-3.713,2.852-3.525s2.006,2.082,1.685,4.209c-0.32,2.127,0.833,2.822,2.563,1.545c1.729-1.277,3.761-1.492,4.508-0.477c0.749,1.016-0.055,2.891-1.784,4.168c-1.73,1.275-1.407,2.584,0.72,2.904c2.128,0.32,3.714,1.604,3.525,2.852C258.708,175.854,256.815,176.611,254.688,176.291z'
 
     // Microsoft Office inspired colour palette; every swatch carries its own
     // human readable colour name (localized) instead of a hex code.
@@ -102,17 +100,18 @@ window.__ModuleLoader__.load({
       { left: '73%', delay: '2.8s', duration: '8.1s', size: 8, color: '#C4661F', variant: 'b' },
       { left: '86%', delay: '.4s', duration: '7.9s', size: 11, color: '#E08A3C', variant: 'a' },
     ]
-    // Cherry blossom from the CC0 SVGRepo "cherry-blossom" flower: five
-    // notched petals plus the small centre detail.
-    const SAKURA_VIEWBOX = '200 126 94 90'
+    // A single cherry-blossom petal with the characteristic cleft tip, drawn
+    // for the "5 Centimeters Per Second" style: one petal drifting at a time.
+    const SAKURA_PETAL_PATH = 'M12 22C5.5 19 2.5 12.5 4 7C4.8 4.5 7 3.5 9 4.2C10.2 4.7 11 5.8 12 8C13 5.8 13.8 4.7 15 4.2C17 3.5 19.2 4.5 20 7C21.5 12.5 18.5 19 12 22Z'
     const SAKURA_PETALS = [
-      { left: '5%', delay: '0s', duration: '7.4s', size: 12, variant: 'a' },
-      { left: '19%', delay: '1.5s', duration: '8.6s', size: 9, variant: 'b' },
-      { left: '33%', delay: '2.3s', duration: '6.8s', size: 13, variant: 'a' },
-      { left: '47%', delay: '.6s', duration: '9.1s', size: 10, variant: 'b' },
-      { left: '60%', delay: '3.1s', duration: '7.7s', size: 11, variant: 'a' },
-      { left: '73%', delay: '1.9s', duration: '8.4s', size: 8, variant: 'b' },
-      { left: '86%', delay: '2.7s', duration: '7.2s', size: 12, variant: 'a' },
+      { left: '4%', delay: '0s', duration: '10.5s', size: 12, opacity: .95, color: '#f7b8c9', variant: 'a' },
+      { left: '16%', delay: '2.4s', duration: '13s', size: 9, opacity: .8, color: '#fbd5e2', variant: 'b' },
+      { left: '30%', delay: '1.1s', duration: '11.5s', size: 11, opacity: .9, color: '#f4a7bd', variant: 'a' },
+      { left: '43%', delay: '3.6s', duration: '14s', size: 8, opacity: .75, color: '#fbc4d3', variant: 'b' },
+      { left: '56%', delay: '.6s', duration: '10s', size: 13, opacity: .95, color: '#f7b8c9', variant: 'a' },
+      { left: '68%', delay: '2.9s', duration: '12.5s', size: 10, opacity: .85, color: '#f4a7bd', variant: 'b' },
+      { left: '80%', delay: '1.8s', duration: '13.5s', size: 9, opacity: .8, color: '#fdd7e4', variant: 'a' },
+      { left: '91%', delay: '3.3s', duration: '11s', size: 11, opacity: .9, color: '#f7b8c9', variant: 'b' },
     ]
     // Several impact points across the liquid. Each point receives one drop per
     // rhythm cycle: its rings expand quickly, then the surface stays still until
@@ -176,9 +175,11 @@ window.__ModuleLoader__.load({
 .bs-clouds::after{width:calc(100% + 120px);background-size:120px 60px;opacity:.11;animation:bs-cloud-drift-b 46s linear infinite}
 .bs-clouds-c{position:absolute;top:0;left:0;height:100%;width:calc(100% + 180px);background-image:var(--bs-cloud);background-repeat:repeat;background-size:180px 80px;opacity:.06;will-change:transform;animation:bs-cloud-drift-c 72s linear infinite}
 .bs-maple{position:absolute;top:-18px;display:block;will-change:transform,opacity;backface-visibility:hidden;animation:bs-fall-a 7s linear infinite}
-.bs-maple-variant-b,.bs-sakura-variant-b{animation-name:bs-fall-b}
+.bs-maple-variant-b{animation-name:bs-fall-b}
+.bs-sakura-variant-b{animation-name:bs-petal-fall-b}
 .bs-maple svg,.bs-sakura svg{display:block;width:100%;height:100%;overflow:visible}
-.bs-sakura{position:absolute;top:-18px;display:block;will-change:transform,opacity;backface-visibility:hidden;animation:bs-fall-a 8s linear infinite}
+.bs-sakura{position:absolute;top:-20px;display:block;will-change:transform,opacity;backface-visibility:hidden;animation:bs-petal-fall-a 11s linear infinite}
+.bs-sakura path{fill:currentColor}
 .bs-meteor{position:absolute;width:34px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.98));box-shadow:0 0 7px rgba(255,255,255,.8);opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform-origin:right center;animation:bs-meteor-fall 5s linear infinite}
 .bs-meteor::after{content:"";position:absolute;right:-1px;top:-1.5px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.95)}
 .bs-ripple{position:absolute;width:10px;height:10px;border:1.75px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 5px rgba(255,255,255,.45);transform:translate(-50%,-50%) scale(.2);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-ripple 4s linear infinite}
@@ -216,6 +217,8 @@ window.__ModuleLoader__.load({
 @keyframes bs-fall-a{0%{transform:translate3d(0,-18px,0) rotate(0deg) rotateY(0deg);opacity:0}8%{opacity:.95}22%{transform:translate3d(8px,4px,0) rotate(70deg) rotateY(60deg)}48%{transform:translate3d(-6px,16px,0) rotate(160deg) rotateY(20deg)}74%{transform:translate3d(9px,28px,0) rotate(250deg) rotateY(75deg)}92%{opacity:.9}100%{transform:translate3d(0,46px,0) rotate(360deg) rotateY(120deg);opacity:0}}
 @keyframes bs-fall-b{0%{transform:translate3d(0,-18px,0) rotate(0deg) rotateY(0deg);opacity:0}8%{opacity:.95}22%{transform:translate3d(-8px,4px,0) rotate(-70deg) rotateY(-60deg)}48%{transform:translate3d(6px,16px,0) rotate(-160deg) rotateY(-20deg)}74%{transform:translate3d(-9px,28px,0) rotate(-250deg) rotateY(-75deg)}92%{opacity:.9}100%{transform:translate3d(0,46px,0) rotate(-360deg) rotateY(-120deg);opacity:0}}
 @keyframes bs-twinkle{0%,100%{opacity:1}50%{opacity:.72}}
+@keyframes bs-petal-fall-a{0%{transform:translate3d(0,-20px,0) rotate(4deg) rotateY(0deg);opacity:0}10%{opacity:.95}25%{transform:translate3d(10px,6px,0) rotate(-8deg) rotateY(55deg)}50%{transform:translate3d(-8px,22px,0) rotate(10deg) rotateY(-30deg)}75%{transform:translate3d(10px,38px,0) rotate(-6deg) rotateY(45deg)}90%{opacity:.9}100%{transform:translate3d(0,58px,0) rotate(4deg) rotateY(0deg);opacity:0}}
+@keyframes bs-petal-fall-b{0%{transform:translate3d(0,-20px,0) rotate(-4deg) rotateY(0deg);opacity:0}10%{opacity:.95}25%{transform:translate3d(-10px,6px,0) rotate(8deg) rotateY(-55deg)}50%{transform:translate3d(8px,22px,0) rotate(-10deg) rotateY(30deg)}75%{transform:translate3d(-10px,38px,0) rotate(6deg) rotateY(-45deg)}90%{opacity:.9}100%{transform:translate3d(0,58px,0) rotate(-4deg) rotateY(0deg);opacity:0}}
 @keyframes bs-meteor-fall{0%{transform:translate3d(-40px,-20px,0) rotate(32deg);opacity:0}6%{opacity:1}44%{opacity:.95}58%{opacity:0}100%{transform:translate3d(240px,132px,0) rotate(32deg);opacity:0}}
 @keyframes bs-ripple{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}3%{opacity:.95}32%{transform:translate(-50%,-50%) scale(2);opacity:.12}38%{opacity:0}100%{transform:translate(-50%,-50%) scale(2);opacity:0}}
 @keyframes bs-splash{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}2%{opacity:1}13%{transform:translate(-50%,-50%) scale(1.7);opacity:0}100%{opacity:0}}
@@ -680,10 +683,12 @@ window.__ModuleLoader__.load({
           SAKURA_PETALS.map((petal, index) => h('span', {
             key: index,
             className: `bs-sakura${petal.variant === 'b' ? ' bs-sakura-variant-b' : ''}`,
-            style: { left: petal.left, width: petal.size, height: petal.size, animationDelay: petal.delay, animationDuration: petal.duration },
-          }, h('svg', { viewBox: SAKURA_VIEWBOX, 'aria-hidden': true },
-            h('path', { d: SAKURA_PETALS_PATH, fill: '#f7aec4' }),
-            h('path', { d: SAKURA_CENTER_PATH, fill: '#fbd3de' }))))),
+            style: {
+              left: petal.left, color: petal.color, width: petal.size, height: petal.size,
+              opacity: petal.opacity, animationDelay: petal.delay, animationDuration: petal.duration,
+            },
+          }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true },
+            h('path', { d: SAKURA_PETAL_PATH }))))),
         hasBalance && effect === 'meteor' && h('span', { className: 'bs-fx', 'aria-hidden': true },
           METEORS.map((meteor, index) => h('span', {
             key: index, className: 'bs-meteor',
