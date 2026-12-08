@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.28.9
+// v2.29.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -194,7 +194,7 @@ window.__ModuleLoader__.load({
 .bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px);mask-image:linear-gradient(90deg,transparent 0,#000 12px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-gloss{position:absolute;top:0;left:0;right:0;height:48%;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 100%)}
 .bs-rim{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,33,43,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,33,43,.12)}
-.bs-warnbuddy{position:absolute;bottom:1px;width:13px;height:13px;z-index:2;pointer-events:none;will-change:transform;animation:bs-buddy-bob 3.4s ease-in-out infinite}
+.bs-warnbuddy{position:absolute;bottom:0;width:15px;height:15px;z-index:2;pointer-events:none;will-change:transform;animation:bs-buddy-bob 3.4s ease-in-out infinite}
 .bs-warnbuddy svg{display:block;width:100%;height:100%;overflow:visible}
 @keyframes bs-buddy-bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-2px)}}
 @keyframes bs-cloud-drift-a{from{transform:translate3d(0,0,0)}to{transform:translate3d(-80px,0,0)}}
@@ -721,15 +721,23 @@ window.__ModuleLoader__.load({
           className: 'bs-warnbuddy', 'aria-hidden': true,
           title: warningLabel,
           style: { left: `${(warnRatio * 100).toFixed(2)}%`, transform: 'translateX(-50%)' },
-        }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true },
-          h('circle', { cx: 12, cy: 12, r: 10, fill: 'rgba(255,255,255,.94)', stroke: 'rgba(20,33,43,.26)', strokeWidth: 1.2 }),
-          h('circle', { cx: 8.6, cy: 10.4, r: 1.5, fill: '#2b3540' }),
-          h('circle', { cx: 15.4, cy: 10.4, r: 1.5, fill: '#2b3540' }),
+        }, h('svg', { viewBox: '0 0 32 32', 'aria-hidden': true },
+          // head
+          h('ellipse', { cx: 16, cy: 18, rx: 11.4, ry: 10.8, fill: '#FFE9DC', stroke: 'rgba(96,52,60,.22)', strokeWidth: 1 }),
+          // bangs
+          h('path', { d: 'M4.9 18.2C4.3 10.6 9.4 5.2 16 5.2s11.7 5.4 11.1 13c-1.5-3.5-3.3-4.8-5.5-3.6-1.9 1-2.7 2.6-3.3 4.2-1.2-3.1-2.9-4.8-5.3-4.8S7.1 15.7 6.1 18.4c-.7.5-1.2.4-1.2-.2Z', fill: '#F4A6BC' }),
+          // ahoge
+          h('path', { d: 'M16.4 5.1c.7-2.4 2.6-3.3 4-2.4', fill: 'none', stroke: '#F4A6BC', strokeWidth: 1.7, strokeLinecap: 'round' }),
+          // happy closed eyes
+          h('path', { d: 'M9.6 17.8q2.2-2.8 4.4 0', fill: 'none', stroke: '#4A3038', strokeWidth: 1.9, strokeLinecap: 'round' }),
+          h('path', { d: 'M18 17.8q2.2-2.8 4.4 0', fill: 'none', stroke: '#4A3038', strokeWidth: 1.9, strokeLinecap: 'round' }),
+          // blush
+          h('ellipse', { cx: 8.6, cy: 21.6, rx: 2.3, ry: 1.4, fill: '#FF9DB2', opacity: .6 }),
+          h('ellipse', { cx: 23.4, cy: 21.6, rx: 2.3, ry: 1.4, fill: '#FF9DB2', opacity: .6 }),
+          // mouth: happy ω, or a small worried "o" when below the warning line
           low
-            ? h('path', { d: 'M9 17Q12 14.6 15 17', fill: 'none', stroke: '#2b3540', strokeWidth: 1.4, strokeLinecap: 'round' })
-            : h('path', { d: 'M9 15Q12 18 15 15', fill: 'none', stroke: '#2b3540', strokeWidth: 1.4, strokeLinecap: 'round' }),
-          h('circle', { cx: 6.3, cy: 14.4, r: 1.1, fill: 'rgba(255,150,160,.5)' }),
-          h('circle', { cx: 17.7, cy: 14.4, r: 1.1, fill: 'rgba(255,150,160,.5)' }))),
+            ? h('ellipse', { cx: 16, cy: 23.6, rx: 1.6, ry: 1.9, fill: '#8A4A56' })
+            : h('path', { d: 'M13.4 23.2q1.3 1.5 2.6 0q1.3 1.5 2.6 0', fill: 'none', stroke: '#8A4A56', strokeWidth: 1.5, strokeLinecap: 'round' }))),
         h('span', { className: 'bs-content', style: contentStyle },
           h('span', {
             key: pulseKey,
