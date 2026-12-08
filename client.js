@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.27.1
+// v2.28.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -94,21 +94,25 @@ window.__ModuleLoader__.load({
     // viewBox 0 0 512 512.
     const MAPLE_PATH = 'M383.8 351.7c2.5-2.5 105.2-92.4 105.2-92.4l-17.5-7.5c-10-4.9-7.4-11.5-5-17.4 2.4-7.6 20.1-67.3 20.1-67.3s-47.7 10-57.7 12.5c-7.5 2.4-10-2.5-12.5-7.5s-15-32.4-15-32.4-52.6 59.9-55.1 62.3c-10 7.5-20.1 0-17.6-10 0-10 27.6-129.6 27.6-129.6s-30.1 17.4-40.1 22.4c-7.5 5-12.6 5-17.6-5C293.5 72.3 255.9 0 255.9 0s-37.5 72.3-42.5 79.8c-5 10-10 10-17.6 5-10-5-40.1-22.4-40.1-22.4S183.3 182 183.3 192c2.5 10-7.5 17.5-17.6 10-2.5-2.5-55.1-62.3-55.1-62.3S98.1 167 95.6 172s-5 9.9-12.5 7.5C73 177 25.4 167 25.4 167s17.6 59.7 20.1 67.3c2.4 6 5 12.5-5 17.4L23 259.3s102.6 89.9 105.2 92.4c5.1 5 10 7.5 5.1 22.5-5.1 15-10.1 35.1-10.1 35.1s95.2-20.1 105.3-22.6c8.7-.9 18.3 2.5 18.3 12.5S241 512 241 512h30s-5.8-102.7-5.8-112.8 9.5-13.4 18.4-12.5c10 2.5 105.2 22.6 105.2 22.6s-5-20.1-10-35.1 0-17.5 5-22.5z'
     const MAPLE_LEAVES = [
-      { left: '6%', delay: '0s', duration: '6.2s', size: 13, color: '#D97B29' },
-      { left: '24%', delay: '1.8s', duration: '7.1s', size: 10, color: '#C4661F' },
-      { left: '46%', delay: '.8s', duration: '5.8s', size: 14, color: '#E08A3C' },
-      { left: '66%', delay: '2.6s', duration: '7.4s', size: 11, color: '#B85E1C' },
-      { left: '85%', delay: '3.4s', duration: '6.6s', size: 12, color: '#D97B29' },
+      { left: '5%', delay: '0s', duration: '7.2s', size: 13, color: '#D97B29', variant: 'a' },
+      { left: '19%', delay: '2.1s', duration: '8.4s', size: 9, color: '#C4661F', variant: 'b' },
+      { left: '33%', delay: '.9s', duration: '6.6s', size: 14, color: '#E08A3C', variant: 'a' },
+      { left: '47%', delay: '3.2s', duration: '8.9s', size: 10, color: '#B85E1C', variant: 'b' },
+      { left: '60%', delay: '1.6s', duration: '7.6s', size: 12, color: '#D97B29', variant: 'a' },
+      { left: '73%', delay: '2.8s', duration: '8.1s', size: 8, color: '#C4661F', variant: 'b' },
+      { left: '86%', delay: '.4s', duration: '7.9s', size: 11, color: '#E08A3C', variant: 'a' },
     ]
     // Cherry blossom from the CC0 SVGRepo "cherry-blossom" flower: five
     // notched petals plus the small centre detail.
     const SAKURA_VIEWBOX = '200 126 94 90'
     const SAKURA_PETALS = [
-      { left: '6%', delay: '0s', duration: '6.8s', size: 12 },
-      { left: '23%', delay: '1.4s', duration: '7.5s', size: 10 },
-      { left: '43%', delay: '2.2s', duration: '6.4s', size: 13 },
-      { left: '64%', delay: '.7s', duration: '7.9s', size: 11 },
-      { left: '84%', delay: '3.0s', duration: '7.0s', size: 12 },
+      { left: '5%', delay: '0s', duration: '7.4s', size: 12, variant: 'a' },
+      { left: '19%', delay: '1.5s', duration: '8.6s', size: 9, variant: 'b' },
+      { left: '33%', delay: '2.3s', duration: '6.8s', size: 13, variant: 'a' },
+      { left: '47%', delay: '.6s', duration: '9.1s', size: 10, variant: 'b' },
+      { left: '60%', delay: '3.1s', duration: '7.7s', size: 11, variant: 'a' },
+      { left: '73%', delay: '1.9s', duration: '8.4s', size: 8, variant: 'b' },
+      { left: '86%', delay: '2.7s', duration: '7.2s', size: 12, variant: 'a' },
     ]
     // Several impact points across the liquid. Each point receives one drop per
     // rhythm cycle: its rings expand quickly, then the surface stays still until
@@ -119,13 +123,14 @@ window.__ModuleLoader__.load({
       { left: '50%', top: '54%', phase: 1.7 },
       { left: '76%', top: '48%', phase: 3.4 },
     ]
-    const RAIN_RING_COUNT = 3
-    const RAIN_RING_GAP = 0.22
+    const RAIN_RING_COUNT = 4
+    const RAIN_RING_GAP = 0.2
     const RAIN_RHYTHM = 5.1
     const METEORS = [
-      { top: '2%', delay: '0s', duration: '4.6s' },
-      { top: '30%', delay: '1.8s', duration: '5.4s' },
-      { top: '56%', delay: '3.4s', duration: '4.9s' },
+      { top: '2%', delay: '0s', duration: '4.8s', w: 30 },
+      { top: '26%', delay: '1.7s', duration: '5.6s', w: 40 },
+      { top: '48%', delay: '3.3s', duration: '5.1s', w: 26 },
+      { top: '70%', delay: '4.6s', duration: '5.9s', w: 36 },
     ]
     // Six-arm snowflake crystal with inner, middle and tip branches
     // (symmetric generated lines, 24x24 viewBox).
@@ -169,18 +174,20 @@ window.__ModuleLoader__.load({
 .bs-clouds::before,.bs-clouds::after{content:"";position:absolute;top:0;left:0;height:100%;background-image:var(--bs-cloud);background-repeat:repeat;will-change:transform;backface-visibility:hidden}
 .bs-clouds::before{width:calc(100% + 80px);background-size:80px 40px;opacity:.2;animation:bs-cloud-drift-a 26s linear infinite}
 .bs-clouds::after{width:calc(100% + 120px);background-size:120px 60px;opacity:.11;animation:bs-cloud-drift-b 46s linear infinite}
-.bs-maple{position:absolute;top:-16px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-fall 6s linear infinite}
+.bs-clouds-c{position:absolute;top:0;left:0;height:100%;width:calc(100% + 180px);background-image:var(--bs-cloud);background-repeat:repeat;background-size:180px 80px;opacity:.06;will-change:transform;animation:bs-cloud-drift-c 72s linear infinite}
+.bs-maple{position:absolute;top:-18px;display:block;will-change:transform,opacity;backface-visibility:hidden;animation:bs-fall-a 7s linear infinite}
+.bs-maple-variant-b,.bs-sakura-variant-b{animation-name:bs-fall-b}
 .bs-maple svg,.bs-sakura svg{display:block;width:100%;height:100%;overflow:visible}
-.bs-sakura{position:absolute;top:-16px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-fall 7s linear infinite}
+.bs-sakura{position:absolute;top:-18px;display:block;will-change:transform,opacity;backface-visibility:hidden;animation:bs-fall-a 8s linear infinite}
 .bs-meteor{position:absolute;width:34px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.98));box-shadow:0 0 7px rgba(255,255,255,.8);opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform-origin:right center;animation:bs-meteor-fall 5s linear infinite}
 .bs-meteor::after{content:"";position:absolute;right:-1px;top:-1.5px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.95)}
-.bs-ripple{position:absolute;width:10px;height:10px;border:1.5px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 4px rgba(255,255,255,.4);transform:translate(-50%,-50%) scale(.2);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-ripple 4s linear infinite}
-.bs-splash{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 0 7px rgba(255,255,255,.85);transform:translate(-50%,-50%);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-splash 4s ease-out infinite}
+.bs-ripple{position:absolute;width:10px;height:10px;border:1.75px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 5px rgba(255,255,255,.45);transform:translate(-50%,-50%) scale(.2);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-ripple 4s linear infinite}
+.bs-splash{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.97);box-shadow:0 0 9px rgba(255,255,255,.9);transform:translate(-50%,-50%);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-splash 4s ease-out infinite}
 .bs-rain{position:absolute;top:-12px;width:1.5px;height:10px;border-radius:1px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.95));opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-rain-drop 1.9s linear infinite}
 .bs-snow{position:absolute;top:-20px;display:block;will-change:transform;backface-visibility:hidden;animation:bs-snow-fall-a 9.6s linear infinite}
 .bs-snow-variant-b{animation-name:bs-snow-fall-b}
-.bs-snow svg{display:block;width:100%;height:100%;overflow:visible}
-.bs-snow path{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.bs-snow svg{display:block;width:100%;height:100%;overflow:visible;will-change:opacity;animation:bs-twinkle 4.4s ease-in-out infinite}
+.bs-snow path{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;shape-rendering:geometricPrecision}
 .bs-snow circle{fill:currentColor}
 .bs-snow-dust{position:absolute;top:-10px;border-radius:50%;background:rgba(255,255,255,.85);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-snow-dust-fall 7s linear infinite}
 .bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.85);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9px);mask-image:linear-gradient(90deg,transparent 0,#000 9px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
@@ -191,6 +198,7 @@ window.__ModuleLoader__.load({
 @keyframes bs-mark-glow{0%,100%{opacity:.9}50%{opacity:1}}
 @keyframes bs-cloud-drift-a{from{transform:translate3d(0,0,0)}to{transform:translate3d(-80px,0,0)}}
 @keyframes bs-cloud-drift-b{from{transform:translate3d(0,0,0)}to{transform:translate3d(-120px,0,0)}}
+@keyframes bs-cloud-drift-c{from{transform:translate3d(-180px,0,0)}to{transform:translate3d(0,0,0)}}
 .bs-content{position:relative;z-index:3;display:flex;align-items:baseline;gap:6px;flex:1 1 auto;min-width:0;color:#0d1721;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .bs-amount{min-width:0;font-size:12px;font-weight:700;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .bs-amount-pulse{animation:bs-pulse .6s ease}
@@ -201,11 +209,13 @@ window.__ModuleLoader__.load({
 .bs-pill-neutral .bs-gear{background:var(--dsw-alias-button-floating-fill,rgba(0,0,0,.06));color:var(--dsw-alias-label-secondary);box-shadow:none}
 .bs-pill-neutral .bs-gear:hover{color:var(--dsw-alias-label-primary)}
 .bs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;padding:0;margin:-1px}
-@keyframes bs-wave-a{from{transform:translate3d(0,0,0)}to{transform:translate3d(-64px,0,0)}}
-@keyframes bs-wave-b{from{transform:translate3d(0,0,0)}to{transform:translate3d(44px,0,0)}}
-@keyframes bs-bubble{0%{transform:translateY(0) scale(.7);opacity:0}25%{opacity:.6}70%{opacity:.3}100%{transform:translateY(-14px) scale(1);opacity:0}}
+@keyframes bs-wave-a{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-32px,-2px,0)}100%{transform:translate3d(-64px,0,0)}}
+@keyframes bs-wave-b{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(22px,2px,0)}100%{transform:translate3d(44px,0,0)}}
+@keyframes bs-bubble{0%{transform:translate3d(0,0,0) scale(.7);opacity:0}20%{opacity:.65}60%{transform:translate3d(3px,-6px,0) scale(1);opacity:.4}100%{transform:translate3d(-2px,-13px,0) scale(.9);opacity:0}}
 @keyframes bs-pulse{0%{transform:scale(1)}35%{transform:scale(1.08);color:#0d1822}100%{transform:scale(1)}}
-@keyframes bs-fall{0%{transform:translate3d(0,-16px,0) rotate(0deg) rotateY(0deg)}22%{transform:translate3d(7px,2px,0) rotate(75deg) rotateY(65deg)}48%{transform:translate3d(-5px,13px,0) rotate(165deg) rotateY(20deg)}74%{transform:translate3d(8px,25px,0) rotate(255deg) rotateY(70deg)}100%{transform:translate3d(0,44px,0) rotate(360deg) rotateY(120deg)}}
+@keyframes bs-fall-a{0%{transform:translate3d(0,-18px,0) rotate(0deg) rotateY(0deg);opacity:0}8%{opacity:.95}22%{transform:translate3d(8px,4px,0) rotate(70deg) rotateY(60deg)}48%{transform:translate3d(-6px,16px,0) rotate(160deg) rotateY(20deg)}74%{transform:translate3d(9px,28px,0) rotate(250deg) rotateY(75deg)}92%{opacity:.9}100%{transform:translate3d(0,46px,0) rotate(360deg) rotateY(120deg);opacity:0}}
+@keyframes bs-fall-b{0%{transform:translate3d(0,-18px,0) rotate(0deg) rotateY(0deg);opacity:0}8%{opacity:.95}22%{transform:translate3d(-8px,4px,0) rotate(-70deg) rotateY(-60deg)}48%{transform:translate3d(6px,16px,0) rotate(-160deg) rotateY(-20deg)}74%{transform:translate3d(-9px,28px,0) rotate(-250deg) rotateY(-75deg)}92%{opacity:.9}100%{transform:translate3d(0,46px,0) rotate(-360deg) rotateY(-120deg);opacity:0}}
+@keyframes bs-twinkle{0%,100%{opacity:1}50%{opacity:.72}}
 @keyframes bs-meteor-fall{0%{transform:translate3d(-40px,-20px,0) rotate(32deg);opacity:0}6%{opacity:1}44%{opacity:.95}58%{opacity:0}100%{transform:translate3d(240px,132px,0) rotate(32deg);opacity:0}}
 @keyframes bs-ripple{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}3%{opacity:.95}32%{transform:translate(-50%,-50%) scale(2);opacity:.12}38%{opacity:0}100%{transform:translate(-50%,-50%) scale(2);opacity:0}}
 @keyframes bs-splash{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}2%{opacity:1}13%{transform:translate(-50%,-50%) scale(1.7);opacity:0}100%{opacity:0}}
@@ -213,7 +223,7 @@ window.__ModuleLoader__.load({
 @keyframes bs-snow-fall-a{0%{transform:translate3d(0,-20px,0) rotate(-8deg)}18%{transform:translate3d(7px,4px,0) rotate(14deg)}36%{transform:translate3d(-4px,16px,0) rotate(-12deg)}54%{transform:translate3d(8px,28px,0) rotate(16deg)}72%{transform:translate3d(-5px,40px,0) rotate(-8deg)}100%{transform:translate3d(1px,56px,0) rotate(2deg)}}
 @keyframes bs-snow-fall-b{0%{transform:translate3d(0,-20px,0) rotate(7deg)}18%{transform:translate3d(-7px,4px,0) rotate(-13deg)}36%{transform:translate3d(5px,16px,0) rotate(11deg)}54%{transform:translate3d(-8px,28px,0) rotate(-15deg)}72%{transform:translate3d(4px,40px,0) rotate(7deg)}100%{transform:translate3d(-1px,56px,0) rotate(-2deg)}}
 @keyframes bs-snow-dust-fall{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.85}88%{opacity:.45}100%{transform:translate3d(-5px,52px,0);opacity:0}}
-@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash,.bs-snow,.bs-snow-dust,.bs-clouds::before,.bs-clouds::after{animation:none}.bs-liquid,.bs-empty,.bs-meniscus,.bs-warnmark{transition:none}}
+@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash,.bs-snow,.bs-snow-dust,.bs-snow svg,.bs-clouds::before,.bs-clouds::after,.bs-clouds-c{animation:none}.bs-liquid,.bs-empty,.bs-meniscus,.bs-warnmark{transition:none}}
 .bs-pop{position:fixed;z-index:1000;width:252px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--dsw-alias-border-l1,transparent);border-radius:var(--dsw-radius-xl,12px);background:var(--dsw-specific-input-major,#fff);box-shadow:var(--dsw-shadow-lv2,0 4px 16px rgba(0,0,0,.18));font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary,#222)}
 .bs-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bs-pop-title{font-size:13px;font-weight:600}
@@ -654,19 +664,22 @@ window.__ModuleLoader__.load({
                 },
               })))),
           effect === 'wave' && showBubbles && h('span', { className: 'bs-bubble', style: { left: '22%', animationDelay: '0s' } }),
+          effect === 'wave' && showBubbles && h('span', { className: 'bs-bubble', style: { left: '37%', animationDelay: '1.6s', width: '3px', height: '3px' } }),
           effect === 'wave' && showBubbles && h('span', { className: 'bs-bubble', style: { left: '51%', animationDelay: '1.1s', width: '4px', height: '4px' } }),
           effect === 'wave' && showBubbles && h('span', { className: 'bs-bubble', style: { left: '75%', animationDelay: '2.2s' } })),
         showLevel && h('span', { className: 'bs-empty', 'aria-hidden': true, style: { ...emptyStyle, width: `${emptyPercent}%` } }),
         showLevel && h('span', { className: 'bs-meniscus', 'aria-hidden': true, style: { left: `${liquidPercent}%` } }),
         hasBalance && effect === 'maple' && h('span', { className: 'bs-fx', 'aria-hidden': true },
           MAPLE_LEAVES.map((leaf, index) => h('span', {
-            key: index, className: 'bs-maple',
+            key: index,
+            className: `bs-maple${leaf.variant === 'b' ? ' bs-maple-variant-b' : ''}`,
             style: { left: leaf.left, color: leaf.color, width: leaf.size, height: leaf.size, animationDelay: leaf.delay, animationDuration: leaf.duration },
           }, h('svg', { viewBox: '0 0 512 512', 'aria-hidden': true },
             h('path', { d: MAPLE_PATH, fill: 'currentColor' }))))),
         hasBalance && effect === 'sakura' && h('span', { className: 'bs-fx', 'aria-hidden': true },
           SAKURA_PETALS.map((petal, index) => h('span', {
-            key: index, className: 'bs-sakura',
+            key: index,
+            className: `bs-sakura${petal.variant === 'b' ? ' bs-sakura-variant-b' : ''}`,
             style: { left: petal.left, width: petal.size, height: petal.size, animationDelay: petal.delay, animationDuration: petal.duration },
           }, h('svg', { viewBox: SAKURA_VIEWBOX, 'aria-hidden': true },
             h('path', { d: SAKURA_PETALS_PATH, fill: '#f7aec4' }),
@@ -674,7 +687,7 @@ window.__ModuleLoader__.load({
         hasBalance && effect === 'meteor' && h('span', { className: 'bs-fx', 'aria-hidden': true },
           METEORS.map((meteor, index) => h('span', {
             key: index, className: 'bs-meteor',
-            style: { top: meteor.top, animationDelay: meteor.delay, animationDuration: meteor.duration },
+            style: { top: meteor.top, width: meteor.w, animationDelay: meteor.delay, animationDuration: meteor.duration },
           }))),
         hasBalance && effect === 'snow' && h('span', { className: 'bs-fx', 'aria-hidden': true },
           SNOWFLAKES.map((flake, index) => h('span', {
@@ -698,7 +711,8 @@ window.__ModuleLoader__.load({
         hasBalance && effect === 'clouds' && h('span', {
           className: 'bs-clouds', 'aria-hidden': true,
           style: { '--bs-cloud': cloudTile(ink.ink) },
-        }),
+        },
+        h('span', { className: 'bs-clouds-c' })),
         hasBalance && h('span', { className: 'bs-rim', 'aria-hidden': true }),
         hasBalance && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
           className: 'bs-warnmark', 'aria-hidden': true,
