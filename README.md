@@ -16,6 +16,8 @@
 
 > **一句话介绍**：为 **DeepSeek Harness (DSH)** 打造的液态玻璃余额状态条 —— 把「充值余额」放到侧边栏底部，一眼看清余额与预警线；余额低于预警线时整条自动变黄，还有 7 种不打扰工作的氛围特效。
 
+> **English**: A liquid-glass balance capsule for **DeepSeek Harness (DSH)** that keeps your recharge balance and warning line visible at the bottom of the sidebar, with seven subtle ambient effects. Full English introduction: [README.en.md](README.en.md).
+
 ![preview](docs/preview.svg)
 
 > 上图：① 余额低于预警线（整条高亮黄） ② 余额高于预警线（整条天蓝）；两种状态颜色均可在设置中更换，共 36 色。
