@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.29.1
+// v2.29.2
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -194,7 +194,7 @@ window.__ModuleLoader__.load({
 .bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px);mask-image:linear-gradient(90deg,transparent 0,#000 12px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-gloss{position:absolute;top:0;left:0;right:0;height:48%;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 100%)}
 .bs-rim{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,33,43,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,33,43,.12)}
-.bs-warnmark{position:absolute;top:4px;bottom:4px;width:2px;z-index:2;border-radius:1px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,var(--bs-mark,#6b5a2a) 18%,var(--bs-mark,#6b5a2a) 82%,rgba(0,0,0,0) 100%);opacity:.42;transition:left .65s cubic-bezier(.22,.61,.36,1)}
+.bs-warnmark{position:absolute;top:3px;bottom:3px;width:7px;z-index:2;border-radius:3px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,var(--bs-mark,#6b5a2a) 22%,var(--bs-mark,#6b5a2a) 78%,rgba(0,0,0,0) 100%);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0,#000 45%,#000 55%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0,#000 45%,#000 55%,rgba(0,0,0,0) 100%);opacity:.5;transition:left .65s cubic-bezier(.22,.61,.36,1)}
 @keyframes bs-cloud-drift-a{from{transform:translate3d(0,0,0)}to{transform:translate3d(-80px,0,0)}}
 @keyframes bs-cloud-drift-b{from{transform:translate3d(0,0,0)}to{transform:translate3d(-120px,0,0)}}
 @keyframes bs-cloud-drift-c{from{transform:translate3d(-180px,0,0)}to{transform:translate3d(0,0,0)}}
@@ -610,7 +610,7 @@ window.__ModuleLoader__.load({
           boxShadow: dark
             ? '0 2px 14px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.35)'
             : '0 2px 10px rgba(20,33,43,.16), 0 0 0 1px rgba(20,33,43,.12), inset 0 1px 0 rgba(255,255,255,.45)',
-          '--bs-mark': `color-mix(in srgb, ${fill} 58%, #2c3540)`,
+          '--bs-mark': `color-mix(in srgb, ${fill} 46%, #2c3540)`,
         }
         : { background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 9%, var(--dsw-specific-input-major, #ffffff))' }
       const emptyStyle = {
@@ -719,7 +719,7 @@ window.__ModuleLoader__.load({
         hasBalance && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
           className: 'bs-warnmark', 'aria-hidden': true,
           title: warningLabel,
-          style: { left: `calc(${(warnRatio * 100).toFixed(2)}% - 1px)` },
+          style: { left: `calc(${(warnRatio * 100).toFixed(2)}% - 3.5px)` },
         }),
         h('span', { className: 'bs-content', style: contentStyle },
           h('span', {

@@ -1,7 +1,7 @@
 # DSH 余额状态条 · Balance Status Bar
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-v2.29.1-87CEEB">
+  <img alt="version" src="https://img.shields.io/badge/version-v2.29.2-87CEEB">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-FFD400">
   <img alt="platform" src="https://img.shields.io/badge/platform-DeepSeek%20Harness-111111">
   <img alt="effects" src="https://img.shields.io/badge/ambient%20effects-7-brightgreen">
@@ -15,7 +15,7 @@
 
 > 上图：① 余额低于预警线（整条高亮黄） ② 余额高于预警线（整条天蓝）；两种状态颜色均可在设置中更换，共 36 色。
 
-**版本** v2.29.1 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
+**版本** v2.29.2 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
 
 仓库地址：<https://github.com/xu881344-droid/dsh-balance-status>
 
