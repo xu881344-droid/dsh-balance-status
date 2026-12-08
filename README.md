@@ -1,7 +1,7 @@
 # DSH 余额状态条 · Balance Status Bar
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-v2.29.0-87CEEB">
+  <img alt="version" src="https://img.shields.io/badge/version-v2.29.1-87CEEB">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-FFD400">
   <img alt="platform" src="https://img.shields.io/badge/platform-DeepSeek%20Harness-111111">
   <img alt="effects" src="https://img.shields.io/badge/ambient%20effects-7-brightgreen">
@@ -15,7 +15,7 @@
 
 > 上图：① 余额低于预警线（整条高亮黄） ② 余额高于预警线（整条天蓝）；两种状态颜色均可在设置中更换，共 36 色。
 
-**版本** v2.29.0 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
+**版本** v2.29.1 · **许可** MIT · **效果** 水波 / 枫叶飘落 / 雨滴节奏波纹 / 樱花飘落 / 流星 / 雪花 / 云纹
 
 仓库地址：<https://github.com/xu881344-droid/dsh-balance-status>
 
@@ -55,7 +55,7 @@
   | 云纹 | 传统祥云纹样双层视差流动（纯 transform 动画） |
 
 - **消耗可视化**：液体高度 = 余额 ÷ 满格金额，白色部分表示已消耗比例；
-- **预警配色 + 可爱标记**：预警线位置用一个会轻轻浮动的小表情图标标注（低于预警线时表情变担心），余额低于预警线时整条变高亮黄、高于时为天蓝；
+- **预警配色 + 同色刻度**：预警线位置显示一条与条色同色系、低透明度的细刻度线（融入底色，低调可辨）；余额低于预警线时整条变高亮黄、高于时为天蓝；
 - **自定义状态颜色**：高于 / 低于预警线两种状态可分别从 36 色 Office 风格色板中选择（颜色带中文名，如「天蓝」「酒红」），文字明暗自动适配；
 - **性能优先**：所有动画仅使用 `transform` / `opacity`（GPU 合成），支持系统「减少动态效果」。
 
