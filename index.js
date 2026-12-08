@@ -18,8 +18,10 @@ export const Config = z.object({
   fillLow: z.string().default('#FFD400').volatile(),
   /** Fill color while the balance is at or above the warning line. */
   fillHigh: z.string().default('#87CEEB').volatile(),
-  /** Ambient surface effect: wave | maple | rain | sakura | meteor | snow. */
+  /** Ambient surface effect: wave | maple | rain | sakura | meteor | snow | clouds. */
   effect: z.string().default('wave').volatile(),
+  /** Optional warning-line marker: off | line. */
+  marker: z.string().default('off').volatile(),
 })
 
 export function apply(ctx) {

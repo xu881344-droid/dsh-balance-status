@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.29.3
+// v2.30.0
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -34,6 +34,7 @@ window.__ModuleLoader__.load({
       fillLow: '#FFD400',
       fillHigh: '#87CEEB',
       effect: 'wave',
+      marker: 'off',
     }
 
     const REFRESH_MS = 15000
@@ -42,6 +43,8 @@ window.__ModuleLoader__.load({
 
     // Effects are grouped in the settings picker: natural ambience versus
     const EFFECTS = ['wave', 'maple', 'rain', 'sakura', 'meteor', 'snow', 'clouds']
+    // Optional warning-line marker: "off" (hidden) or "line" (subtle tick).
+    const MARKERS = ['off', 'line']
     /** Ruyi cloud scroll tile painted in the status-bar ink colour. */
     function cloudTile(ink) {
       return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='${encodeURIComponent(ink)}' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 30q10-12 20 0t20 0t20 0t20 0'/%3E%3Cpath d='M0 20q10-12 20 0t20 0t20 0t20 0'/%3E%3Cpath d='M22 30q3-7 9-2'/%3E%3Cpath d='M52 20q3-7 9-2'/%3E%3Cpath d='M12 11q3-6 8-1'/%3E%3C/g%3E%3C/svg%3E")`
@@ -193,6 +196,7 @@ window.__ModuleLoader__.load({
 .bs-snow-dust{position:absolute;top:-10px;border-radius:50%;background:rgba(255,255,255,.85);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-snow-dust-fall 7s linear infinite}
 .bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px);mask-image:linear-gradient(90deg,transparent 0,#000 12px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-gloss{position:absolute;top:0;left:0;right:0;height:48%;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 100%)}
+.bs-warnmark{position:absolute;top:4px;bottom:4px;width:2px;z-index:2;border-radius:1px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,var(--bs-mark,#6b5a2a) 18%,var(--bs-mark,#6b5a2a) 82%,rgba(0,0,0,0) 100%);opacity:.42;transition:left .65s cubic-bezier(.22,.61,.36,1)}
 .bs-rim{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,33,43,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,33,43,.12)}
 @keyframes bs-cloud-drift-a{from{transform:translate3d(0,0,0)}to{transform:translate3d(-80px,0,0)}}
 @keyframes bs-cloud-drift-b{from{transform:translate3d(0,0,0)}to{transform:translate3d(-120px,0,0)}}
@@ -382,6 +386,7 @@ window.__ModuleLoader__.load({
       const panelRef = useRef(null)
       const [error, setError] = useState('')
       const [draftEffect, setDraftEffect] = useState(EFFECTS.includes(config.effect) ? config.effect : 'wave')
+      const [draftMarker, setDraftMarker] = useState(MARKERS.includes(config.marker) ? config.marker : 'off')
       const [draftHigh, setDraftHigh] = useState(validColor(config.fillHigh) ? config.fillHigh : FALLBACK.fillHigh)
       const [draftLow, setDraftLow] = useState(validColor(config.fillLow) ? config.fillLow : FALLBACK.fillLow)
       const [pos, setPos] = useState(() => {
@@ -482,6 +487,15 @@ window.__ModuleLoader__.load({
           .catch(reportSaveFailure)
       }
 
+      const saveMarker = (value) => {
+        if (!MARKERS.includes(value)) return
+        setDraftMarker(value)
+        setError('')
+        form.set('marker', value)
+          .then((ok) => { if (!ok) reportSaveFailure() })
+          .catch(reportSaveFailure)
+      }
+
       const saveColor = (field, color, setDraft) => {
         setDraft(color)
         setError('')
@@ -523,6 +537,13 @@ window.__ModuleLoader__.load({
             value: draftEffect,
             onChange: (event) => { setDraftEffect(event.target.value); saveEffect(event.target.value) },
           }, EFFECTS.map(id => h('option', { key: id, value: id }, t(`effect.${id}`))))),
+        h('label', { className: 'bs-row' },
+          h('span', { className: 'bs-row-label' }, t('settings.marker')),
+          h('select', {
+            className: 'bs-select',
+            value: draftMarker,
+            onChange: (event) => saveMarker(event.target.value),
+          }, MARKERS.map(id => h('option', { key: id, value: id }, t(`marker.${id}`))))),
         h('div', { className: 'bs-colors' },
           h('div', { className: 'bs-row' },
             h('span', { className: 'bs-row-label' }, `${t('settings.colorHigh')} · ${colorName(draftHigh)}`),
@@ -590,6 +611,7 @@ window.__ModuleLoader__.load({
       const low = balance < warningLine
       const fullAmount = Number(config.balance) > 0 ? Number(config.balance) : 50
       const ratio = clamp(balance / fullAmount, 0, 1)
+      const warnRatio = clamp(warningLine / fullAmount, 0, 1)
       const fillLow = validColor(config.fillLow) ? config.fillLow : FALLBACK.fillLow
       const fillHigh = validColor(config.fillHigh) ? config.fillHigh : FALLBACK.fillHigh
       const fill = low ? fillLow : fillHigh
@@ -608,6 +630,7 @@ window.__ModuleLoader__.load({
           boxShadow: dark
             ? '0 2px 14px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.35)'
             : '0 2px 10px rgba(20,33,43,.16), 0 0 0 1px rgba(20,33,43,.12), inset 0 1px 0 rgba(255,255,255,.45)',
+          '--bs-mark': `color-mix(in srgb, ${fill} 58%, #2c3540)`,
         }
         : { background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 9%, var(--dsw-specific-input-major, #ffffff))' }
       const emptyStyle = {
@@ -713,6 +736,11 @@ window.__ModuleLoader__.load({
         },
         h('span', { className: 'bs-clouds-c' })),
         hasBalance && h('span', { className: 'bs-rim', 'aria-hidden': true }),
+        hasBalance && config.marker === 'line' && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
+          className: 'bs-warnmark', 'aria-hidden': true,
+          title: warningLabel,
+          style: { left: `calc(${(warnRatio * 100).toFixed(2)}% - 1px)` },
+        }),
         h('span', { className: 'bs-content', style: contentStyle },
           h('span', {
             key: pulseKey,
@@ -755,6 +783,9 @@ window.__ModuleLoader__.load({
             'settings.fullAmount': '满格金额',
             'settings.amountInvalid': '满格金额必须大于 0。',
             'settings.effect': '动态效果',
+            'settings.marker': '预警线标记',
+            'marker.off': '不显示',
+            'marker.line': '细线刻度',
             'settings.colorHigh': '高于预警线颜色',
             'settings.colorLow': '低于预警线颜色',
             'settings.customColor': '自定义',
@@ -816,6 +847,9 @@ window.__ModuleLoader__.load({
             'settings.fullAmount': 'Full amount',
             'settings.amountInvalid': 'The full amount must be greater than 0.',
             'settings.effect': 'Ambient effect',
+            'settings.marker': 'Warning-line marker',
+            'marker.off': 'Hidden',
+            'marker.line': 'Subtle tick',
             'settings.colorHigh': 'Colour above the warning line',
             'settings.colorLow': 'Colour below the warning line',
             'settings.customColor': 'Custom',
