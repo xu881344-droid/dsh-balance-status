@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.28.3
+// v2.28.4
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -162,7 +162,7 @@ window.__ModuleLoader__.load({
     const CSS = `
 .bs-slot{width:100%;display:flex;justify-content:center;padding:0 10px 8px;box-sizing:border-box}
 .bs-pill{position:relative;display:flex;align-items:center;gap:6px;width:100%;height:32px;box-sizing:border-box;padding:0 4px 0 12px;border-radius:999px;overflow:hidden;background:#e4e9ef;box-shadow:0 2px 10px rgba(20,33,43,.14),0 0 0 1px rgba(20,33,43,.10),inset 0 1px 0 rgba(255,255,255,.6);isolation:isolate}
-.bs-liquid{position:absolute;left:0;top:0;bottom:0;z-index:0;overflow:hidden;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0));contain:paint;transition:width .65s cubic-bezier(.22,.61,.36,1)}
+.bs-liquid{position:absolute;left:0;top:0;bottom:0;z-index:0;overflow:hidden;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0));-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,0) 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,0) 100%);contain:paint;transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-wave{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .bs-wave::before,.bs-wave::after{content:"";position:absolute;left:0;top:0;bottom:0;width:200%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='32' viewBox='0 0 96 32'%3E%3Cpath d='M0 19 C 16 8, 32 8, 48 19 C 64 30, 80 30, 96 19 V32 H0 Z' fill='%23ffffff' fill-opacity='0.5'/%3E%3C/svg%3E");background-repeat:repeat-x;background-size:64px 100%;opacity:.6;will-change:transform}
 .bs-wave::before{animation:bs-wave-a 6s linear infinite}
@@ -191,8 +191,7 @@ window.__ModuleLoader__.load({
 .bs-snow path{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;shape-rendering:geometricPrecision}
 .bs-snow circle{fill:currentColor}
 .bs-snow-dust{position:absolute;top:-10px;border-radius:50%;background:rgba(255,255,255,.85);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-snow-dust-fall 7s linear infinite}
-.bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px);mask-image:linear-gradient(90deg,transparent 0,#000 16px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
-.bs-meniscus{position:absolute;top:2px;bottom:2px;width:6px;z-index:2;border-radius:999px;pointer-events:none;opacity:.4;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);transform:translateX(-50%);transition:left .65s cubic-bezier(.22,.61,.36,1),opacity .3s ease}
+.bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px);mask-image:linear-gradient(90deg,transparent 0,#000 24px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-gloss{position:absolute;top:0;left:0;right:0;height:48%;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 100%)}
 .bs-rim{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,33,43,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,33,43,.12)}
 .bs-warnmark{position:absolute;top:2px;bottom:2px;width:2.5px;z-index:2;border-radius:2px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,var(--bs-mark,#7a5c00) 20%,var(--bs-mark,#7a5c00) 80%,rgba(255,255,255,.95) 100%);box-shadow:0 0 0 1px rgba(255,255,255,.45),0 0 5px rgba(20,33,43,.22),inset 0 0 1px rgba(255,255,255,.55);animation:bs-mark-glow 3.8s ease-in-out infinite;transition:left .65s cubic-bezier(.22,.61,.36,1)}
@@ -226,7 +225,7 @@ window.__ModuleLoader__.load({
 @keyframes bs-snow-fall-a{0%{transform:translate3d(0,-20px,0) rotate(-8deg)}18%{transform:translate3d(7px,4px,0) rotate(14deg)}36%{transform:translate3d(-4px,16px,0) rotate(-12deg)}54%{transform:translate3d(8px,28px,0) rotate(16deg)}72%{transform:translate3d(-5px,40px,0) rotate(-8deg)}100%{transform:translate3d(1px,56px,0) rotate(2deg)}}
 @keyframes bs-snow-fall-b{0%{transform:translate3d(0,-20px,0) rotate(7deg)}18%{transform:translate3d(-7px,4px,0) rotate(-13deg)}36%{transform:translate3d(5px,16px,0) rotate(11deg)}54%{transform:translate3d(-8px,28px,0) rotate(-15deg)}72%{transform:translate3d(4px,40px,0) rotate(7deg)}100%{transform:translate3d(-1px,56px,0) rotate(-2deg)}}
 @keyframes bs-snow-dust-fall{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.85}88%{opacity:.45}100%{transform:translate3d(-5px,52px,0);opacity:0}}
-@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash,.bs-snow,.bs-snow-dust,.bs-snow svg,.bs-clouds::before,.bs-clouds::after,.bs-clouds-c{animation:none}.bs-liquid,.bs-empty,.bs-meniscus,.bs-warnmark{transition:none}}
+@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash,.bs-snow,.bs-snow-dust,.bs-snow svg,.bs-clouds::before,.bs-clouds::after,.bs-clouds-c{animation:none}.bs-liquid,.bs-empty,.bs-warnmark{transition:none}}
 .bs-pop{position:fixed;z-index:1000;width:252px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--dsw-alias-border-l1,transparent);border-radius:var(--dsw-radius-xl,12px);background:var(--dsw-specific-input-major,#fff);box-shadow:var(--dsw-shadow-lv2,0 4px 16px rgba(0,0,0,.18));font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary,#222)}
 .bs-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bs-pop-title{font-size:13px;font-weight:600}
@@ -671,7 +670,6 @@ window.__ModuleLoader__.load({
           effect === 'wave' && showBubbles && h('span', { className: 'bs-bubble', style: { left: '51%', animationDelay: '1.1s', width: '4px', height: '4px' } }),
           effect === 'wave' && showBubbles && h('span', { className: 'bs-bubble', style: { left: '75%', animationDelay: '2.2s' } })),
         showLevel && h('span', { className: 'bs-empty', 'aria-hidden': true, style: { ...emptyStyle, width: `${emptyPercent}%` } }),
-        showLevel && h('span', { className: 'bs-meniscus', 'aria-hidden': true, style: { left: `${liquidPercent}%` } }),
         hasBalance && effect === 'maple' && h('span', { className: 'bs-fx', 'aria-hidden': true },
           MAPLE_LEAVES.map((leaf, index) => h('span', {
             key: index,
