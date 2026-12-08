@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.28.1
+// v2.28.2
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -217,8 +217,8 @@ window.__ModuleLoader__.load({
 @keyframes bs-fall-a{0%{transform:translate3d(0,-18px,0) rotate(0deg) rotateY(0deg);opacity:0}8%{opacity:.95}22%{transform:translate3d(8px,4px,0) rotate(70deg) rotateY(60deg)}48%{transform:translate3d(-6px,16px,0) rotate(160deg) rotateY(20deg)}74%{transform:translate3d(9px,28px,0) rotate(250deg) rotateY(75deg)}92%{opacity:.9}100%{transform:translate3d(0,46px,0) rotate(360deg) rotateY(120deg);opacity:0}}
 @keyframes bs-fall-b{0%{transform:translate3d(0,-18px,0) rotate(0deg) rotateY(0deg);opacity:0}8%{opacity:.95}22%{transform:translate3d(-8px,4px,0) rotate(-70deg) rotateY(-60deg)}48%{transform:translate3d(6px,16px,0) rotate(-160deg) rotateY(-20deg)}74%{transform:translate3d(-9px,28px,0) rotate(-250deg) rotateY(-75deg)}92%{opacity:.9}100%{transform:translate3d(0,46px,0) rotate(-360deg) rotateY(-120deg);opacity:0}}
 @keyframes bs-twinkle{0%,100%{opacity:1}50%{opacity:.72}}
-@keyframes bs-petal-fall-a{0%{transform:translate3d(0,-20px,0) rotate(4deg) rotateY(0deg);opacity:0}10%{opacity:.95}25%{transform:translate3d(10px,6px,0) rotate(-8deg) rotateY(55deg)}50%{transform:translate3d(-8px,22px,0) rotate(10deg) rotateY(-30deg)}75%{transform:translate3d(10px,38px,0) rotate(-6deg) rotateY(45deg)}90%{opacity:.9}100%{transform:translate3d(0,58px,0) rotate(4deg) rotateY(0deg);opacity:0}}
-@keyframes bs-petal-fall-b{0%{transform:translate3d(0,-20px,0) rotate(-4deg) rotateY(0deg);opacity:0}10%{opacity:.95}25%{transform:translate3d(-10px,6px,0) rotate(8deg) rotateY(-55deg)}50%{transform:translate3d(8px,22px,0) rotate(-10deg) rotateY(30deg)}75%{transform:translate3d(-10px,38px,0) rotate(6deg) rotateY(-45deg)}90%{opacity:.9}100%{transform:translate3d(0,58px,0) rotate(-4deg) rotateY(0deg);opacity:0}}
+@keyframes bs-petal-fall-a{0%{transform:translate3d(0,-20px,0) rotate(2deg) scaleX(1);opacity:0}8%{opacity:.95}14%{transform:translate3d(6px,-6px,0) rotate(-6deg) scaleX(.86)}28%{transform:translate3d(-4px,8px,0) rotate(5deg) scaleX(1)}42%{transform:translate3d(7px,22px,0) rotate(-4deg) scaleX(.88)}56%{transform:translate3d(-5px,34px,0) rotate(6deg) scaleX(1)}70%{transform:translate3d(6px,44px,0) rotate(-3deg) scaleX(.9)}84%{transform:translate3d(-3px,52px,0) rotate(4deg) scaleX(1)}94%{opacity:.9}100%{transform:translate3d(0,60px,0) rotate(2deg) scaleX(1);opacity:0}}
+@keyframes bs-petal-fall-b{0%{transform:translate3d(0,-20px,0) rotate(-2deg) scaleX(1);opacity:0}8%{opacity:.95}14%{transform:translate3d(-6px,-6px,0) rotate(6deg) scaleX(.86)}28%{transform:translate3d(4px,8px,0) rotate(-5deg) scaleX(1)}42%{transform:translate3d(-7px,22px,0) rotate(4deg) scaleX(.88)}56%{transform:translate3d(5px,34px,0) rotate(-6deg) scaleX(1)}70%{transform:translate3d(-6px,44px,0) rotate(3deg) scaleX(.9)}84%{transform:translate3d(3px,52px,0) rotate(-4deg) scaleX(1)}94%{opacity:.9}100%{transform:translate3d(0,60px,0) rotate(-2deg) scaleX(1);opacity:0}}
 @keyframes bs-meteor-fall{0%{transform:translate3d(-40px,-20px,0) rotate(32deg);opacity:0}6%{opacity:1}44%{opacity:.95}58%{opacity:0}100%{transform:translate3d(240px,132px,0) rotate(32deg);opacity:0}}
 @keyframes bs-ripple{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}3%{opacity:.95}32%{transform:translate(-50%,-50%) scale(2);opacity:.12}38%{opacity:0}100%{transform:translate(-50%,-50%) scale(2);opacity:0}}
 @keyframes bs-splash{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}2%{opacity:1}13%{transform:translate(-50%,-50%) scale(1.7);opacity:0}100%{opacity:0}}
