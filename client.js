@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.28.7
+// v2.28.8
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -194,8 +194,7 @@ window.__ModuleLoader__.load({
 .bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px);mask-image:linear-gradient(90deg,transparent 0,#000 12px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-gloss{position:absolute;top:0;left:0;right:0;height:48%;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 100%)}
 .bs-rim{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,33,43,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,33,43,.12)}
-.bs-warnmark{position:absolute;bottom:2px;width:2px;height:32%;z-index:2;border-radius:1px;pointer-events:none;background:linear-gradient(180deg,rgba(20,33,43,0) 0%,rgba(20,33,43,.20) 40%,rgba(20,33,43,.32) 100%);opacity:.9;transition:left .65s cubic-bezier(.22,.61,.36,1)}
-.bs-warnmark::after{content:"";position:absolute;left:50%;bottom:-1px;width:4px;height:4px;border-radius:1px;background:rgba(20,33,43,.28);transform:translateX(-50%) rotate(45deg)}
+.bs-warnmark{display:none}
 @keyframes bs-cloud-drift-a{from{transform:translate3d(0,0,0)}to{transform:translate3d(-80px,0,0)}}
 @keyframes bs-cloud-drift-b{from{transform:translate3d(0,0,0)}to{transform:translate3d(-120px,0,0)}}
 @keyframes bs-cloud-drift-c{from{transform:translate3d(-180px,0,0)}to{transform:translate3d(0,0,0)}}
@@ -225,7 +224,7 @@ window.__ModuleLoader__.load({
 @keyframes bs-snow-fall-a{0%{transform:translate3d(0,-20px,0) rotate(-8deg)}18%{transform:translate3d(7px,4px,0) rotate(14deg)}36%{transform:translate3d(-4px,16px,0) rotate(-12deg)}54%{transform:translate3d(8px,28px,0) rotate(16deg)}72%{transform:translate3d(-5px,40px,0) rotate(-8deg)}100%{transform:translate3d(1px,56px,0) rotate(2deg)}}
 @keyframes bs-snow-fall-b{0%{transform:translate3d(0,-20px,0) rotate(7deg)}18%{transform:translate3d(-7px,4px,0) rotate(-13deg)}36%{transform:translate3d(5px,16px,0) rotate(11deg)}54%{transform:translate3d(-8px,28px,0) rotate(-15deg)}72%{transform:translate3d(4px,40px,0) rotate(7deg)}100%{transform:translate3d(-1px,56px,0) rotate(-2deg)}}
 @keyframes bs-snow-dust-fall{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.85}88%{opacity:.45}100%{transform:translate3d(-5px,52px,0);opacity:0}}
-@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-warnmark,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash,.bs-snow,.bs-snow-dust,.bs-snow svg,.bs-clouds::before,.bs-clouds::after,.bs-clouds-c{animation:none}.bs-liquid,.bs-empty,.bs-warnmark{transition:none}}
+@media (prefers-reduced-motion:reduce){.bs-wave::before,.bs-wave::after,.bs-bubble,.bs-amount-pulse,.bs-maple,.bs-sakura,.bs-meteor,.bs-ripple,.bs-rain,.bs-splash,.bs-snow,.bs-snow-dust,.bs-snow svg,.bs-clouds::before,.bs-clouds::after,.bs-clouds-c{animation:none}.bs-liquid,.bs-empty{transition:none}}
 .bs-pop{position:fixed;z-index:1000;width:252px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--dsw-alias-border-l1,transparent);border-radius:var(--dsw-radius-xl,12px);background:var(--dsw-specific-input-major,#fff);box-shadow:var(--dsw-shadow-lv2,0 4px 16px rgba(0,0,0,.18));font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary,#222)}
 .bs-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bs-pop-title{font-size:13px;font-weight:600}
@@ -592,7 +591,6 @@ window.__ModuleLoader__.load({
       const low = balance < warningLine
       const fullAmount = Number(config.balance) > 0 ? Number(config.balance) : 50
       const ratio = clamp(balance / fullAmount, 0, 1)
-      const warnRatio = clamp(warningLine / fullAmount, 0, 1)
       const fillLow = validColor(config.fillLow) ? config.fillLow : FALLBACK.fillLow
       const fillHigh = validColor(config.fillHigh) ? config.fillHigh : FALLBACK.fillHigh
       const fill = low ? fillLow : fillHigh
@@ -611,7 +609,6 @@ window.__ModuleLoader__.load({
           boxShadow: dark
             ? '0 2px 14px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.35)'
             : '0 2px 10px rgba(20,33,43,.16), 0 0 0 1px rgba(20,33,43,.12), inset 0 1px 0 rgba(255,255,255,.45)',
-          '--bs-mark': `color-mix(in srgb, ${fill} 50%, #202a34)`,
         }
         : { background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 9%, var(--dsw-specific-input-major, #ffffff))' }
       const emptyStyle = {
@@ -717,11 +714,6 @@ window.__ModuleLoader__.load({
         },
         h('span', { className: 'bs-clouds-c' })),
         hasBalance && h('span', { className: 'bs-rim', 'aria-hidden': true }),
-        hasBalance && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
-          className: 'bs-warnmark', 'aria-hidden': true,
-          title: warningLabel,
-          style: { left: `calc(${(warnRatio * 100).toFixed(2)}% - 1px)` },
-        }),
         h('span', { className: 'bs-content', style: contentStyle },
           h('span', {
             key: pulseKey,
