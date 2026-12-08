@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.28.6
+// v2.28.7
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -194,8 +194,8 @@ window.__ModuleLoader__.load({
 .bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px);mask-image:linear-gradient(90deg,transparent 0,#000 12px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-gloss{position:absolute;top:0;left:0;right:0;height:48%;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 100%)}
 .bs-rim{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,33,43,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,33,43,.12)}
-.bs-warnmark{position:absolute;top:2px;bottom:2px;width:2.5px;z-index:2;border-radius:2px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,var(--bs-mark,#7a5c00) 20%,var(--bs-mark,#7a5c00) 80%,rgba(255,255,255,.95) 100%);box-shadow:0 0 0 1px rgba(255,255,255,.45),0 0 5px rgba(20,33,43,.22),inset 0 0 1px rgba(255,255,255,.55);animation:bs-mark-glow 3.8s ease-in-out infinite;transition:left .65s cubic-bezier(.22,.61,.36,1)}
-@keyframes bs-mark-glow{0%,100%{opacity:.9}50%{opacity:1}}
+.bs-warnmark{position:absolute;bottom:2px;width:2px;height:32%;z-index:2;border-radius:1px;pointer-events:none;background:linear-gradient(180deg,rgba(20,33,43,0) 0%,rgba(20,33,43,.20) 40%,rgba(20,33,43,.32) 100%);opacity:.9;transition:left .65s cubic-bezier(.22,.61,.36,1)}
+.bs-warnmark::after{content:"";position:absolute;left:50%;bottom:-1px;width:4px;height:4px;border-radius:1px;background:rgba(20,33,43,.28);transform:translateX(-50%) rotate(45deg)}
 @keyframes bs-cloud-drift-a{from{transform:translate3d(0,0,0)}to{transform:translate3d(-80px,0,0)}}
 @keyframes bs-cloud-drift-b{from{transform:translate3d(0,0,0)}to{transform:translate3d(-120px,0,0)}}
 @keyframes bs-cloud-drift-c{from{transform:translate3d(-180px,0,0)}to{transform:translate3d(0,0,0)}}
@@ -720,7 +720,7 @@ window.__ModuleLoader__.load({
         hasBalance && warnRatio > 0.02 && warnRatio < 0.98 && h('span', {
           className: 'bs-warnmark', 'aria-hidden': true,
           title: warningLabel,
-          style: { left: `calc(${(warnRatio * 100).toFixed(2)}% - 1.25px)` },
+          style: { left: `calc(${(warnRatio * 100).toFixed(2)}% - 1px)` },
         }),
         h('span', { className: 'bs-content', style: contentStyle },
           h('span', {
