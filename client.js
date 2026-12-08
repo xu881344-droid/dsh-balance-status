@@ -17,7 +17,7 @@
  * widget's own state lives in React, and settings read/write through the
  * shared `configForms` service (namespace: balance-status).
  */
-// v2.28.5
+// v2.28.6
 window.__ModuleLoader__.load({
   id: '@local/balance-status',
   factory(require) {
@@ -191,7 +191,7 @@ window.__ModuleLoader__.load({
 .bs-snow path{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;shape-rendering:geometricPrecision}
 .bs-snow circle{fill:currentColor}
 .bs-snow-dust{position:absolute;top:-10px;border-radius:50%;background:rgba(255,255,255,.85);opacity:0;will-change:transform,opacity;backface-visibility:hidden;animation:bs-snow-dust-fall 7s linear infinite}
-.bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px);mask-image:linear-gradient(90deg,transparent 0,#000 28px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
+.bs-empty{position:absolute;top:0;bottom:0;right:0;z-index:1;border-radius:0 999px 999px 0;background:linear-gradient(180deg,#fafcfe 0%,#e8edf3 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px);mask-image:linear-gradient(90deg,transparent 0,#000 12px);transition:width .65s cubic-bezier(.22,.61,.36,1)}
 .bs-gloss{position:absolute;top:0;left:0;right:0;height:48%;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 100%)}
 .bs-rim{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,33,43,.12),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,33,43,.12)}
 .bs-warnmark{position:absolute;top:2px;bottom:2px;width:2.5px;z-index:2;border-radius:2px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,var(--bs-mark,#7a5c00) 20%,var(--bs-mark,#7a5c00) 80%,rgba(255,255,255,.95) 100%);box-shadow:0 0 0 1px rgba(255,255,255,.45),0 0 5px rgba(20,33,43,.22),inset 0 0 1px rgba(255,255,255,.55);animation:bs-mark-glow 3.8s ease-in-out infinite;transition:left .65s cubic-bezier(.22,.61,.36,1)}
@@ -616,8 +616,8 @@ window.__ModuleLoader__.load({
         : { background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 9%, var(--dsw-specific-input-major, #ffffff))' }
       const emptyStyle = {
         background: dark
-          ? 'linear-gradient(90deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.22) 100%)'
-          : 'linear-gradient(90deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.28) 100%)',
+          ? 'linear-gradient(90deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.28) 100%)'
+          : 'linear-gradient(90deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.38) 100%)',
       }
       const contentStyle = hasBalance
         ? { color: ink.ink, textShadow: ink.shadow }
