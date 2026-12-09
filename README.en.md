@@ -1,7 +1,7 @@
 # DSH Balance Status Bar
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-v2.27.1-87CEEB">
+  <img alt="version" src="https://img.shields.io/badge/version-v2.30.0-87CEEB">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-FFD400">
   <img alt="platform" src="https://img.shields.io/badge/platform-DeepSeek%20Harness-111111">
   <img alt="effects" src="https://img.shields.io/badge/ambient%20effects-7-brightgreen">
@@ -20,7 +20,7 @@
 
 > Preview: ① balance below the warning line (whole capsule amber) ② balance above the warning line (sky blue). Both state colors are configurable with a 36-color Office-style palette.
 
-**Version** v2.27.1 · **License** MIT · **Effects** Waves / Falling Maple Leaves / Rhythmic Raindrops / Cherry Blossoms / Meteors / Snowflakes / Drifting Clouds
+**Version** v2.30.0 · **License** MIT · **Effects** Waves / Falling Maple Leaves / Rhythmic Raindrops / Single Cherry-Blossom Petals (5 cm/s style) / Meteors / Snowflakes / Drifting Clouds
 
 Repository: <https://github.com/xu881344-droid/dsh-balance-status>
 
