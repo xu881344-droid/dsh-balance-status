@@ -1,6 +1,11 @@
 # DSH 余额状态条 · Balance Status Bar
 
 <p align="center">
+  <a href="README.md">简体中文</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <img alt="version" src="https://img.shields.io/badge/version-v2.30.0-87CEEB">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-FFD400">
   <img alt="platform" src="https://img.shields.io/badge/platform-DeepSeek%20Harness-111111">
@@ -10,6 +15,8 @@
 </p>
 
 > **一句话介绍**：为 **DeepSeek Harness (DSH)** 打造的液态玻璃余额状态条 —— 把「充值余额」放到侧边栏底部，一眼看清余额与预警线；余额低于预警线时整条自动变黄，还有 7 种不打扰工作的氛围特效。
+
+> **English**: A liquid-glass balance capsule for **DeepSeek Harness (DSH)** that keeps your recharge balance and warning line visible at the bottom of the sidebar, with seven subtle ambient effects. Full English introduction: [README.en.md](README.en.md).
 
 ![preview](docs/preview.svg)
 
@@ -181,3 +188,5 @@ node tests/smoke.mjs
 Install: clone the repository, run `pnpm install` inside the folder (the bundle is loaded as a link, so its host-side dependency must resolve locally), then add the folder from DSH → Plugins → Add plugin, and restart DSH.
 
 Licensed under the MIT License, © 2026 Tovan.
+
+**Full English introduction:** [README.en.md](README.en.md)
